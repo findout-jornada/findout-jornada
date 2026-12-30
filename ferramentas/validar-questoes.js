@@ -7,7 +7,7 @@ const ordem = ['0005_conteudo.sql', '0006_conteudo_mais_materias.sql', '0007_con
   '0013_conteudo_mais_secoes.sql', '0015_espanhol.sql', '0029_literatura.sql', '0030_conhecimentos_gerais.sql',
   '0035_etica_cidadania.sql', '0036_arte.sql', '0037_ciencias.sql', '0041_curso_dev.sql',
   '0042_logica_programacao.sql', '0043_analise_ciencia_dados.sql', '0044_geometria.sql', '0045_raciocinio_logico.sql',
-  '0050_novas_unidades.sql', '0064_charadas_mais_dificeis.sql'];   // a 0064 apaga e substitui todas as questões da 0063
+  '0050_novas_unidades.sql', '0067_charadas_desafio.sql'];   // a 0067 apaga e substitui todas as questões de Charadas (0063/0064)
 const t = s => String(s == null ? '' : s).trim();
 const banco = new Map();   // id(lic|enun) -> {arq, lic, mat, tipo, enun, dados}
 let erros = [], avisos = [];

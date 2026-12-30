@@ -1291,6 +1291,7 @@ const questoesDaMateria = mid => (PK.questoes || []).filter(q => q.materia === m
 // Acha uma unidade em qualquer matéria: o aluno erra em matérias que não são a atual, então
 // quem vem de "Erros que mais se repetem" pode pedir uma unidade fora da trilha aberta.
 const acharUnidade = uid => { for (const m of materias()) for (const sec of m.secoes) for (const uni of sec.unidades) if (uni.id === uid) return {m, sec, uni}; return null; };
+const MATERIAS_LIVRES = ['cha'];
 function trilha(m) {
   const units = [], flat = [];
   if (m) m.secoes.forEach((sec, si) => sec.unidades.filter(u => u.licoes.length).forEach(uni => {
@@ -1299,7 +1300,9 @@ function trilha(m) {
     units.push(u);
   }));
   const cur = flat.findIndex(r => !r.done);
-  flat.forEach((r, i) => { r.st = r.done ? 'done' : i === cur ? 'current' : 'locked'; r.coroas = S.progresso[r.lic.id] || 0; });
+  // matérias livres (Charadas): toda lição já vem aberta, sem ordem obrigatória
+  const livre = m && MATERIAS_LIVRES.includes(m.id);
+  flat.forEach((r, i) => { r.st = r.done ? 'done' : i === cur ? 'current' : livre ? 'open' : 'locked'; r.coroas = S.progresso[r.lic.id] || 0; });
   units.forEach((u, k) => {
     u.cor = UCOL[k % UCOL.length];
     u.locked = u.lessons.every(r => r.st === 'locked'); u.allDone = u.lessons.every(r => r.done); u.isCurrent = u.lessons.some(r => r.st === 'current');
@@ -1468,7 +1471,7 @@ const corDaLinha = r => ((r.r ? r.r.u : r.u) || {}).cor || UCOL[0];
 function nodeStyle(r) {
   const c = corDaLinha(r);
   if (r.k === 'lesson' && r.st === 'done') return {bg: c.b, bd: c.b, fg: '#fff', sh: c.dd};
-  if (r.k === 'lesson' && r.st === 'current') return {bg: '#fff', bd: c.b, fg: c.b, sh: c.b};
+  if (r.k === 'lesson' && (r.st === 'current' || r.st === 'open')) return {bg: '#fff', bd: c.b, fg: c.b, sh: c.b};
   if (r.k === 'chest') return r.opened ? {bg: 'var(--lav)', bd: 'var(--line2)', fg: '', sh: 'var(--line2)'} : {bg: '#fff', bd: r.avail ? 'var(--gold-d)' : 'var(--gold)', fg: '', sh: 'var(--gold-s)'};
   if (r.k === 'trophy') return r.won ? {bg: 'var(--gold)', bd: 'var(--gold-d)', fg: 'var(--gold-dd)', sh: 'var(--gold-s)'} : r.avail ? {bg: '#fff', bd: 'var(--primary)', fg: 'var(--primary)', sh: 'var(--primary)'} : {bg: '#fff', bd: 'var(--line2)', fg: 'var(--muted)', sh: 'var(--line2)'};
   if (r.k === 'secreview') return r.avail ? {bg: '#fff', bd: 'var(--teal)', fg: 'var(--teal-d)', sh: 'var(--teal)'} : {bg: '#fff', bd: 'var(--line2)', fg: 'var(--muted)', sh: 'var(--line2)'};
@@ -1479,7 +1482,7 @@ function popover(r, off) {
   const c = corDaLinha(r);
   let bg = '#fff', fg = 'var(--navy)', bd = 'var(--line)', cta = '', act = '', ctaCls = 'btn-primary', sh = 'var(--navy)', ctaStyle = '';
   if (r.k === 'lesson' && r.st === 'done') { bg = c.b; fg = '#fff'; bd = c.b; cta = `Praticar · +${E().xpPratica} XP`; act = `lesson:${r.r.lic.id}`; ctaCls = ''; ctaStyle = `background:#fff;color:${c.b};--sh:${c.dd}`; }
-  else if (r.k === 'lesson' && r.st === 'current') { bd = c.b; cta = `Começar · +${E().xpLicao} XP`; act = `lesson:${r.r.lic.id}`; ctaCls = ''; ctaStyle = `background:${c.b};color:#fff;--sh:${c.dd}`; }
+  else if (r.k === 'lesson' && (r.st === 'current' || r.st === 'open')) { bd = c.b; cta = `Começar · +${E().xpLicao} XP`; act = `lesson:${r.r.lic.id}`; ctaCls = ''; ctaStyle = `background:${c.b};color:#fff;--sh:${c.dd}`; }
   else if (r.k === 'chest') { bd = 'var(--gold)'; if (r.avail && !r.opened) { cta = 'Abrir baú'; act = `chest:${r.u.uni.id}`; ctaCls = 'btn-gold'; sh = 'var(--gold-s)'; } }
   else if (r.k === 'trophy') { bd = r.avail ? 'var(--primary)' : 'var(--line2)'; if (r.avail) { cta = r.won ? 'Refazer a prova' : `Fazer a prova · +${E().xpLendaria} XP`; act = `legend:${r.u.uni.id}`; } }
   else if (r.k === 'secreview') { bd = r.avail ? 'var(--teal)' : 'var(--line2)'; if (r.avail) { cta = `Revisar a seção · +${E().xpErros} XP`; act = `secreview:${r.u.sec.id}`; ctaCls = ''; ctaStyle = 'background:var(--teal);color:var(--navy);--sh:var(--teal-d)'; } }
@@ -1518,7 +1521,7 @@ function screenJornada() {
     const off = OFFS[ni++ % OFFS.length];
     const st = nodeStyle(r);
     let icon = '';
-    if (r.k === 'lesson') icon = r.st === 'done' ? I.check() : r.st === 'current' ? I.star : I.lock();
+    if (r.k === 'lesson') icon = r.st === 'done' ? I.check() : r.st === 'current' || r.st === 'open' ? I.star : I.lock();
     if (r.k === 'chest') icon = r.opened ? `<span style="opacity:.45">${I.chest()}</span>` : I.chest();
     if (r.k === 'trophy') icon = I.trophy;
     if (r.k === 'jump') icon = I.up();
