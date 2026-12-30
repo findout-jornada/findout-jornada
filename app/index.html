@@ -2950,7 +2950,10 @@ function navegarBarco(paradas, aoChegar, durFixa) {
   if (!total) { barcoEmTransito = null; if (aoChegar) aoChegar(); return; }
   const dur = durFixa || Math.min(1800, Math.max(900, total * 2.4));  // viagem longa demora mais, mas com teto baixo: ninguém espera o barco
   const t0 = performance.now();
-  let px = paradas[0][0];
+  // a proa aponta para o destino e é decidida uma vez, na partida: as ondulações da curva no meio
+  // do caminho não fazem o barco espelhar para lá e para cá. Destino quase na mesma vertical: mantém.
+  const dxTotal = paradas[paradas.length - 1][0] - paradas[0][0];
+  if (Math.abs(dxTotal) > 20 && (dxTotal < 0) !== barcoVira) { barcoVira = dxTotal < 0; const v = app.querySelector('.barcovira'); if (v) v.style.transform = barcoVira ? 'scaleX(-1)' : ''; }
   (function quadro(t) {
     const p = Math.min(1, (t - t0) / dur);
     const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // acelera ao zarpar, freia ao atracar
@@ -2963,21 +2966,41 @@ function navegarBarco(paradas, aoChegar, durFixa) {
     const g = app.querySelector('.barcopos');
     if (g) g.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     // a proa aponta para onde o barco vai: indo para a esquerda, o desenho espelha
-    if (Math.abs(x - px) > .6) { const vira = x < px; if (vira !== barcoVira) { barcoVira = vira; const v = app.querySelector('.barcovira'); if (v) v.style.transform = vira ? 'scaleX(-1)' : ''; } px = x; }
+
     if (p < 1) remandoRaf = requestAnimationFrame(quadro);
     else { remandoRaf = 0; barcoEmTransito = null; if (aoChegar) aoChegar(); }
   })(t0);
 }
-// As paradas: larga a amarração, entra na curva, segue as amostras perna a perna e atraca na
-// outra ponta. Voltando no roteiro, as pernas são percorridas de trás para a frente.
+// As paradas: do ancoradouro da ilha de partida o barco entra na curva no ponto mais próximo dele
+// (sem ir até o pino e voltar), segue as amostras e sai da curva no ponto mais próximo do
+// ancoradouro de chegada. Sem esse corte, ele avançava além do ancoradouro e recuava — o "vai e volta".
 function paradasDaRota(L, de, para) {
   if (!rotaPts || !rotaPernas || de < 0 || para < 0 || de === para) return null;
   const atracar = k => [rotaPts[k][0] + L[k].barco[0], rotaPts[k][1] + L[k].barco[1]];
-  const out = [atracar(de)];
-  if (de < para) for (let k = de; k < para; k++) out.push(...rotaPernas[k].am);
-  else for (let k = de - 1; k >= para; k--) out.push(...rotaPernas[k].am.slice().reverse());
-  out.push(atracar(para));
-  return out;
+  const A = atracar(de), B = atracar(para), seq = [];
+  // ilha que não é vizinha no roteiro: em vez de dar a volta pelas outras ilhas (o que parecia ir e
+  // voltar), o barco vai direto num arco suave, que se curva para longe do castelo no centro
+  if (Math.abs(de - para) > 1) {
+    const cast = rotaPts[rotaPts.length - 1], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], dist = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    // o arco passa a meio caminho do ponto de controle: para ficar a ~105 unidades do centro do
+    // castelo, o controle vai ao dobro da folga que falta. Viagem que cruza bem o centro curva para
+    // o lado das duas ilhas (esquerda ou direita do castelo).
+    let vx = m[0] - cast[0], vy = m[1] - cast[1], vl = Math.hypot(vx, vy);
+    if (vl < 40) { const lado = (A[0] + B[0]) / 2 < cast[0] ? -1 : 1; vx = -(B[1] - A[1]); vy = B[0] - A[0]; if (Math.sign(vx) !== lado) { vx = -vx; vy = -vy; } vl = Math.hypot(vx, vy) || 1; }
+    const folga = Math.hypot(m[0] - cast[0], m[1] - cast[1]);
+    const ajuste = Math.max(0, 2 * (105 - folga)) + dist * .08, C = [m[0] + vx / vl * ajuste, m[1] + vy / vl * ajuste];
+    const arco = []; for (let n = 0; n <= 28; n++) { const t = n / 28, u = 1 - t; arco.push([u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], u * u * A[1] + 2 * u * t * C[1] + t * t * B[1]]); }
+    return arco;
+  }
+  if (de < para) for (let k = de; k < para; k++) seq.push(...rotaPernas[k].am);
+  else for (let k = de - 1; k >= para; k--) seq.push(...rotaPernas[k].am.slice().reverse());
+  // entra na curva no primeiro ponto que já está à frente do ancoradouro de partida e sai no último
+  // ponto que ainda está antes do de chegada (projeção na direção da viagem): nada de recuo nas pontas
+  const dir = [B[0] - A[0], B[1] - A[1]], frente = (p, q) => (q[0] - p[0]) * dir[0] + (q[1] - p[1]) * dir[1];
+  const n = rotaPernas[0].am.length;                          // amostras por perna
+  let i0 = 0; while (i0 < Math.min(n, seq.length) - 1 && frente(A, seq[i0]) <= 0) i0++;
+  let i1 = seq.length - 1; while (i1 > Math.max(0, seq.length - n) && frente(seq[i1], B) <= 0) i1--;
+  return i1 > i0 ? [A, ...seq.slice(i0, i1 + 1), B] : [A, B];
 }
 function ilhaDoBarco(L) {
   let id = V.ilhaBarco;
