@@ -723,7 +723,8 @@ const FUNDO_MATERIAS = {
   log: ['chaves', 'binario', 'terminal', 'engrenagem', 'lampada', 'setas'],
   dev: ['terminal', 'chaves', 'engrenagem', 'binario', 'lampada', 'peca'],
   dat: ['barras', 'pizza', 'linha', 'tabela', 'lupa', 'engrenagem'],
-  cge: ['globo', 'jornal', 'lampada', 'balanca', 'pino', 'livro']
+  cge: ['globo', 'jornal', 'lampada', 'balanca', 'pino', 'livro'],
+  cha: ['interrog', 'lampada', 'peca', 'balaoFala', 'lupa', 'dado']
 };
 // 6 posições fixas no mosaico de 360 px, em quincôncio, com leve rotação para não parecer grade
 const FUNDO_POS = [[40, 36, -8], [200, 20, 10], [320, 80, -12], [100, 150, 6], [250, 190, -6], [40, 270, 12], [190, 300, -10], [320, 250, 8]];
@@ -2738,7 +2739,7 @@ function sheetDuelo() {
 // Cada ilha agrupa matérias. A ilha é conquistada quando todas as lições publicadas das matérias dela foram concluídas.
 // Matérias fora dessas listas caem na ilha "Atualidades", exceto as de FORA_DO_MAPA, que não entram no mapa
 // (ficam só em "Suas matérias"). A ordem da lista é a ordem da viagem.
-const FORA_DO_MAPA = ['lit', 'art', 'cie', 'gmt', 'rac', 'dev', 'log', 'dat']; // Literatura, Arte, Ciências, Geometria, Raciocínio Lógico e os cursos: não fazem parte do ENEM. Conhecimentos Gerais e Ética e Cidadania ficam fora desta lista de propósito: caem na ilha Atualidades.
+const FORA_DO_MAPA = ['lit', 'art', 'cie', 'gmt', 'rac', 'cha', 'dev', 'log', 'dat']; // Literatura, Arte, Ciências, Geometria, Raciocínio Lógico, Charadas e os cursos: não fazem parte do ENEM. Conhecimentos Gerais e Ética e Cidadania ficam fora desta lista de propósito: caem na ilha Atualidades.
 const CURSOS = ['dev', 'log', 'dat']; // matérias-curso (Desenvolvimento de Software, Lógica de Programação, Análise e Ciência de Dados): aparecem no grupo "Cursos" em Suas matérias
 const ILHAS = [
   // x/y no mapa base de 360×600 (o y é esticado conforme a altura da tela); barco: âncora do barco em relação ao pino, para não cobrir rótulos
