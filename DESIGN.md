@@ -29,6 +29,12 @@ colors:
   error-red-deep: "#B8313F"
   error-red-light: "#FBE4E6"
   map-sea: "#2E6BB0"
+  map-sea-deep: "#1B4F8F"
+  map-gold-current: "#FFC93C"
+  map-gold-tint: "#FFFBEB"
+  map-gold-ink: "#7A5200"
+  map-gold-shadow: "#C9971A"
+  map-route-edge: "#7A4A1C"
 typography:
   display:
     fontFamily: "Jost, system-ui, sans-serif"
@@ -301,6 +307,19 @@ Teclas firmes, de cor chapada, que afundam ao toque.
 ### Signature: contadores de jogo
 - **Contadores da coluna de resumo** (`.stats4`): grade de 4 colunas, cada uma num botão branco com borda de 2px e raio de 14px. Ícone colorido de 22px, número em Press Start 2P 13px e legenda 11px/600 cinza. Ofensiva em laranja queimado, moedas em ouro profundo, corações em vermelho profundo, XP em azul.
 - **CTA do Mapa** (`.mapacta`): bloco azul chapado, raio de 16px, sombra `0 4px 0` azul noturno, bússola de 26px e duas linhas (título 700, legenda 13px lilás claro).
+
+### Signature: Mapa do ENEM
+- **Oceano em tela cheia** (`.mapascroll`): o mapa ocupa toda a área livre, sem a coluna central de 760px. O mar vai de #2E6BB0 (topo) a #1B4F8F (fundo), com um clarão radial branco a 10% no centro e marolas em padrão de 40px que correm devagar. À noite (18h às 6h), o mar escurece para #17336B / #0B1E45 e aparecem lua e estrelas.
+- **Ilhas**: arte em SVG com camadas de terra, areia, espuma tracejada branca e grama, sombra elíptica marinha a 26% na água e dois anéis de marola que se abrem em volta. Ilha conquistada ganha aura dourada tracejada, bandeira #FFD36A e brilhos.
+- **Rótulo da ilha** (`.rotulo`): cartão branco de 140×48 com raio de 14px e sombra sólida marinha deslocada para baixo. Tem círculo de 26px na cor da ilha com o ícone, nome 12,5px/700 em tinta, siglas 8,5px/600 #56607A, barra de 6px e porcentagem na cor escura da ilha. Selo numerado no canto, com o número do roteiro, ou selo de check em ouro quando a ilha está conquistada. Na ilha atual, a borda fica em #FFC93C e pulsa.
+- **Rota**: curva suave (Catmull-Rom) que passa pelas ilhas na ordem do roteiro e termina no castelo. O trecho já percorrido é ouro #FFD36A sobre contorno #7A4A1C e se desenha ao abrir o mapa. O que falta é tracejado branco a 80%, com o tracejado correndo. O barco segue as amostras da própria curva e espelha conforme o sentido da viagem.
+- **Celular e tablet**: faixa de progresso no topo, sobre o mar claro, com avatar, "Volta ao mundo", "x de y ilhas", barra dourada e porcentagem em Press Start 2P. Embaixo fica o cartão branco "Próxima parada" (`.mapadock`), com sombra sólida `0 4px 0`.
+- **Computador (≥1100px)**: coluna branca de 380px (`.roteiro`) com o progresso geral e a lista "Roteiro sugerido". Cada ilha é um botão com borda de 2px, número em círculo de 32px com sombra sólida na cor escura da ilha, matérias, barra e status. A ilha atual fica em #FFFBEB com borda #FFC93C, e as conquistadas trocam o número por check em ouro (#FFD36A sobre #C9971A, texto #7A5200).
+
+### Movimento
+- **Momento autoral**: no Mapa do ENEM, as ilhas sobem da água em sequência, a rota dourada se desenha (1,2s, `cubic-bezier(.65,0,.35,1)`) e o barco navega pela curva até a ilha tocada.
+- **Entrada de aba**: os nós da trilha chegam em cascata (0,5s, 34ms entre um e outro, no máximo 14 passos), os blocos da coluna de resumo entram um a um (60ms) e as barras de progresso enchem a partir do zero (0,9s). Tudo usa desaceleração exponencial `cubic-bezier(.16,1,.3,1)` e só roda ao trocar de aba.
+- Com `prefers-reduced-motion: reduce`, tudo isso para. A rota aparece já desenhada e as marolas somem.
 
 ### Toast e folha inferior
 - **Aviso** (`.toast`): fundo marinho chapado, texto branco 14px, raio de 14px, sombra difusa, entra de cima.

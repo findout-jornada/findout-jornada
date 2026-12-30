@@ -259,7 +259,9 @@ button.card:active{transform:scale(.985)}
 
 /* Mapa do ENEM */
 .mapa{display:block;width:100%;height:auto;background:#2E6BB0}
-.mapa .ilha{cursor:pointer;animation:pop .5s ease-out var(--d) both,flutua 4.5s ease-in-out calc(var(--d) + .5s) infinite}
+.mapa .ilha{cursor:pointer;animation:emerge .7s cubic-bezier(.16,1,.3,1) var(--d) both}
+@keyframes emerge{from{opacity:0;transform:translateY(22px)}}
+.mapa .arte{animation:flutua 4.5s ease-in-out calc(var(--d) + .7s) infinite}
 .mapa .ilha:focus-visible{outline:3px solid #FFD36A;outline-offset:2px}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .mapa .castelo{animation:flutua 5s ease-in-out .3s infinite}
@@ -283,14 +285,6 @@ button.card:active{transform:scale(.985)}
 @keyframes chama{from{transform:scaleY(.7)}to{transform:scaleY(1.3)}}
 .mapa .brasa{animation:brasa 1.1s ease-in-out var(--d,0s) infinite alternate}
 @keyframes brasa{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-7px)}}
-.mapatopo{padding:8px 14px 8px;display:flex;align-items:center;gap:10px;color:#fff;background:#2E6BB0;flex-shrink:0}
-.mapatopo .avatar{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-.mapalegenda{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;padding:5px 10px calc(7px + env(safe-area-inset-bottom,0px));font-size:10px;color:rgba(255,255,255,.85);background:#1B4F8F;flex-shrink:0}
-.mapalegenda span{display:inline-flex;align-items:center;gap:5px}
-.mapalegenda i{display:inline-block}
-.lg-ilha{width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #F08A24}
-.lg-flag{width:0;height:0;border-left:9px solid #FFD36A;border-top:5px solid transparent;border-bottom:5px solid transparent}
-.lg-rota{width:22px;border-top:2px dashed rgba(255,255,255,.8)}
 .mapa .luz{animation:luz 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes luz{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.8)}}
 .mapa .baleia{animation:flutua 5s ease-in-out 1s infinite;transform-box:fill-box;transform-origin:center}
@@ -320,11 +314,89 @@ button.card:active{transform:scale(.985)}
 @keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .mapa .foco{animation:foco 1.8s ease-in-out infinite}
 @keyframes foco{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
-.mapalegenda .lg-num{width:13px;height:13px;border-radius:50%;background:#F08A24;color:#fff;font-weight:700;font-size:8px;display:inline-flex;align-items:center;justify-content:center;font-style:normal}
-@media (min-width:520px){.mapalegenda{font-size:12px;gap:3px 16px;padding-top:7px}.mapatopo{padding:10px 18px}}
 .mapacard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#2E6BB0,#1B4F8F);color:#fff;text-align:left;width:100%;box-shadow:0 6px 18px rgba(27,79,143,.35)}
 .mapacard .mini{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-@media (prefers-reduced-motion:reduce){.mapa .ilha,.mapa .castelo,.mapa .nuvem,.mapa .onda,.mapa .rota,.mapa .barco,.mapa .bandeira,.mapa .halo,.mapa .chama,.mapa .brasa,.mapa .luz,.mapa .baleia,.mapa .jato,.mapa .aura,.mapa .estrela,.mapa .sol,.mapa .peixe,.mapa .palmeira,.mapa .asa,.mapa .fumaca,.mapa .brilho,.mapa .esteira,.mapa .pula,.mapa .foco{animation:none}.mapa .halo,.mapa .peixe,.mapa .fumaca,.mapa .brilho{display:none}}
+/* Movimento do app (impeccable animate): a trilha chega em cascata ao abrir a aba, os blocos da coluna
+   de resumo entram um a um e as barras de progresso enchem a partir do zero. Tudo curto (≤ 0,9 s no
+   total), com desaceleração exponencial, e só na entrada da aba: redesenhos depois disso não repetem. */
+@keyframes nodein{from{opacity:0;transform:translateY(16px) scale(.9)}}
+.enter-tab .nodewrap,.enter-pop .nodewrap{animation:nodein .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--n,0) * 34ms)}
+.enter-tab .unit,.enter-pop .unit{animation:in-tab .45s cubic-bezier(.16,1,.3,1) both}
+.enter-tab .pop-card{animation-delay:.32s}
+.enter-tab>.lado>*{animation:in-tab .45s cubic-bezier(.16,1,.3,1) both}
+.enter-tab>.lado>:nth-child(2){animation-delay:60ms}.enter-tab>.lado>:nth-child(3){animation-delay:120ms}.enter-tab>.lado>:nth-child(4){animation-delay:180ms}.enter-tab>.lado>:nth-child(5){animation-delay:240ms}
+@keyframes barin{from{transform:scaleX(0)}}
+.enter-tab .bar>i,.enter-tab>.lado .mini>i,.enter-tab .rt-barra>i{transform-origin:left center;animation:barin .9s cubic-bezier(.16,1,.3,1) .25s both}
+@media (hover:hover) and (pointer:fine){
+  .nodeinner>.node:not(:disabled):hover{filter:brightness(1.06)}
+}
+@media (prefers-reduced-motion:reduce){.enter-tab .nodewrap,.enter-pop .nodewrap,.enter-tab .unit,.enter-pop .unit,.enter-tab>.lado>*,.enter-tab .bar>i,.enter-tab>.lado .mini>i,.enter-tab .rt-barra>i{animation:none}}
+/* Mapa do ENEM v2: oceano em tela cheia, rota curva que se desenha ao abrir, marolas em volta das ilhas,
+   faixa de progresso + próxima parada no celular e roteiro em coluna no computador */
+#app .scroll.mapascroll{display:flex;overflow:hidden;padding:0}
+#app .topbar.mapabar{padding-left:16px;padding-right:16px}
+.mapaarea{flex:1;min-width:0;display:flex;flex-direction:column}
+.mapatopo{padding:10px 16px;display:flex;align-items:center;gap:12px;color:#fff;flex-shrink:0}
+.mapatopo .avatar{box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.mt-l{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:rgba(255,255,255,.88)}
+.mt-l b{font-size:15px;font-weight:700;color:#fff}
+.mt-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+.mt-bar i{display:block;height:100%;border-radius:4px;background:#FFD36A;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.mt-pct{font-family:var(--f-pixel);font-size:15px;color:#FFD36A;flex-shrink:0}
+.mapadock{display:flex;align-items:center;gap:12px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));padding:12px 14px;border-radius:16px;background:#fff;color:var(--navy);text-align:left;box-shadow:0 4px 0 rgba(4,14,40,.4);flex-shrink:0;transition:transform .1s,box-shadow .1s}
+.mapadock:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.mapadock:disabled{opacity:1}
+.mapadock>svg{color:var(--ink2);flex-shrink:0}
+.md-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.mapadock small{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+.mapadock b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-st{font-size:13px;font-weight:700;color:var(--primary);white-space:nowrap}
+.md-st .num{font-family:var(--f-pixel);font-size:12px}
+.roteiro{display:none}
+.rt-topo{display:flex;align-items:center;gap:14px}
+.rt-topo h2{margin:0;font-family:var(--f-display);font-size:21px;font-weight:700}
+.rt-pct{font-family:var(--f-pixel);font-size:16px;color:var(--primary)}
+.rt-bar{background:var(--lav);margin-top:0}
+.rt-bar i{background:#F7941E}
+.rt-frase{margin:0;font-size:14px;color:var(--ink2)}
+.roteiro h3{margin:10px 0 0;font-size:16px;font-weight:700}
+.rt-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rt-ilha{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid var(--borda);background:#fff;text-align:left;color:var(--navy);transition:border-color .15s,background-color .15s}
+.rt-ilha:hover{border-color:var(--c);background:#FAFBFF}
+.rt-ilha.atual{border-color:#FFC93C;background:#FFFBEB}
+.rt-n{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 0 var(--c2)}
+.rt-ilha.feita .rt-n{background:#FFD36A;color:#7A5200;box-shadow:0 3px 0 #C9971A}
+.rt-ilha b{display:block;font-size:15px;font-weight:700}
+.rt-ilha small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-barra{display:block;height:6px;border-radius:3px;background:var(--lav);overflow:hidden;margin-top:7px}
+.rt-barra i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .7s cubic-bezier(.16,1,.3,1)}
+.rt-st{font-size:13px;font-weight:700;color:var(--c2);white-space:nowrap}
+.rt-ilha.atual .rt-st{color:#8A5A00}
+.rt-dica{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;padding:12px 14px;border-radius:14px;background:#F7F9FF;font-size:13px;color:var(--ink2)}
+.rt-dica svg{flex-shrink:0;color:var(--primary)}
+@media (min-width:1100px){
+  .mapatopo,.mapadock{display:none}
+  .roteiro{display:flex;flex-direction:column;gap:12px;width:380px;flex-shrink:0;background:#fff;border-left:2px solid var(--borda);overflow-y:auto;padding:24px 22px}
+}
+.mapa .marolas{animation:marolas 8s linear infinite}
+@keyframes marolas{to{transform:translateX(40px)}}
+.mapa .marola{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:center;animation:marola 1.6s ease-out calc(var(--d,0s) + var(--m,0s) + .15s) 1 both}
+@keyframes marola{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+/* desempenho em celular simples: no mapa só ficam em loop o mar, o barco, a rota, o halo da ilha atual,
+   bandeiras, nuvens e o flutuar das ilhas; o resto do cenário fica parado. Com folha aberta, tudo pausa. */
+.mapa .onda{animation:none;opacity:.45}
+.mapa .palmeira,.mapa .sol,.mapa .aura,.mapa .foco,.mapa .esteira{animation:none}
+.mapa .fumaca{display:none}
+.mapa .chama{animation-duration:.6s}
+#app:has(.sheet) .mapa *{animation-play-state:paused}
+.mapa .rotafeita path{stroke-dasharray:var(--len) calc(var(--len) + 20);stroke-dashoffset:var(--len);animation:desenha 1.2s cubic-bezier(.65,0,.35,1) .4s forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+.mapa .rota{animation:rota 1.4s linear infinite,aparece .5s ease-out .45s both}
+@keyframes aparece{from{opacity:0}}
+.mapa .ilha .rotulo{transition:transform .2s cubic-bezier(.16,1,.3,1)}
+@media (hover:hover){.mapa .ilha:hover .rotulo{transform:translateY(-3px)}}
+.mapa .barcovira{transition:transform .25s ease-out}
+@media (prefers-reduced-motion:reduce){.mapa .ilha,.mapa .castelo,.mapa .nuvem,.mapa .onda,.mapa .rota,.mapa .barco,.mapa .bandeira,.mapa .halo,.mapa .chama,.mapa .brasa,.mapa .luz,.mapa .baleia,.mapa .jato,.mapa .aura,.mapa .estrela,.mapa .sol,.mapa .peixe,.mapa .palmeira,.mapa .asa,.mapa .fumaca,.mapa .brilho,.mapa .esteira,.mapa .pula,.mapa .foco,.mapa .arte,.mapa .marolas,.mapa .marola,.mapa .barcovira,.mapa .ilha .rotulo{animation:none;transition:none}.mapa .rotafeita path{animation:none;stroke-dashoffset:0}.mapa .halo,.mapa .peixe,.mapa .fumaca,.mapa .brilho,.mapa .marola{display:none}}
 .zone{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:9px}
 .zone::before,.zone::after{content:"";flex:1;height:2px;background:currentColor}
 .auth{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;background-image:radial-gradient(420px 260px at 50% -40px,rgba(45,79,214,.35),transparent 70%)}
@@ -1435,7 +1507,7 @@ function screenJornada() {
     const open = V.open === r.id;
     const c = corDaLinha(r);
     const fantasia = cur ? fantasiaDaTrilha(m.id, r.id) : null;   // null nas matérias sem fantasia: segue a Rapozinha pensando
-    return `<div class="nodewrap" data-key="n:${r.id}" ${cur ? 'id="cur-node"' : ''}>
+    return `<div class="nodewrap" data-key="n:${r.id}" style="--n:${Math.min(ni, 14)}" ${cur ? 'id="cur-node"' : ''}>
       <div class="nodeinner" style="transform:translateX(${off}px)">
         ${cur ? `<span class="startlbl px" style="border-color:${c.b};color:${c.b}">COMEÇAR</span>` : ''}
         <button class="node pxbtn ${cur ? 'ring' : ''} ${r.k === 'chest' && r.avail && !r.opened ? 'wiggle' : ''} ${provaPendente ? 'ring prova-pendente' : ''} ${V.justDone === r.id ? 'justdone' : ''}" data-a="node:${r.id}" aria-expanded="${open}" aria-label="${esc(r.title)}${r.st === 'locked' ? ' (bloqueado)' : ''}${provaPendente ? ' (liberada, ainda não feita)' : ''}" style="background:${st.bg};border-color:${st.bd};color:${st.fg};--sh:${st.sh};${corVars(c)}${provaPendente ? ';--urgb:247,148,30;border-color:var(--teal);color:var(--teal-d);--sh:var(--teal)' : ''}">
@@ -1513,7 +1585,6 @@ function screenTour() {
     : `<span class="tour-ic" style="background:${p.fundo};color:${p.cor}">${p.icone}</span>${mascot(86, 'tour-masc', 'Rapozinha pensando', 'pensando')}`;
   return `<div class="scroll" style="display:flex;flex-direction:column"><div class="pad" style="flex:1;align-items:center;justify-content:center;text-align:center;gap:16px;padding-top:calc(28px + env(safe-area-inset-top,0px))">
     <div class="tour-arte" data-key="tour-arte:${i}">${arte}</div>
-    <span class="px" style="font-size:9px;color:var(--orange-d)">${p.kicker}</span>
     <h1 style="margin:0;font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.25;text-wrap:balance">${p.titulo}</h1>
     <p class="sub" style="margin:0;max-width:320px;font-size:15px;line-height:1.5">${p.texto}</p>
     <div class="tour-dots" aria-label="Passo ${i + 1} de ${P.length}">${P.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'ok' : ''}"></i>`).join('')}</div>
@@ -1529,7 +1600,7 @@ function screenMaterias() {
   return `<header class="topbar">${escolhendo ? '' : `<button class="iconbtn" data-a="go:jornada" aria-label="Voltar à jornada">${I.back}</button>`}<h1>${escolhendo ? 'Boas-vindas!' : 'Suas matérias'}</h1></header>
   <div class="scroll"><div class="pad">
     ${escolhendo ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:10px 0 2px"><span class="duvida-wrap">${mascot(112, '', 'Rapozinha pensativa', 'pensando')}<span class="duvida px" aria-hidden="true">?</span></span><h2 class="h2" style="font-size:19px">Por qual disciplina vamos começar?</h2><p class="sub" style="margin:0;max-width:280px">Dá para trocar quando quiser — o progresso de cada uma fica guardado.</p></div>` : rev.ativo !== false ? `<button class="pxbtn" data-a="review" style="background:var(--teal);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left">${mascot(56)}
-      <div class="grow"><span class="px" style="font-size:9px"><span class="blink" aria-hidden="true">►</span> REVISÃO DIÁRIA</span><span style="font-weight:700;font-size:15px">Mistura de todas as matérias</span><span style="font-size:12px;color:var(--teal-dd)">${rev.tamanho || E().tamanhoRevisao} exercícios · +${rev.xp || E().xpRevisao} XP · conta para a ofensiva</span></div>${I.chevR}</button>` : ''}
+      <div class="grow"><span style="font-weight:700;font-size:16px">Revisão diária</span><span style="font-size:13px;font-weight:600">Mistura de todas as matérias</span><span style="font-size:12px;color:var(--teal-dd)">${rev.tamanho || E().tamanhoRevisao} exercícios · +${rev.xp || E().xpRevisao} XP · conta para a ofensiva</span></div>${I.chevR}</button>` : ''}
     ${escolhendo ? '' : (() => { const L = ilhas(); const tot = L.reduce((n, i) => n + i.total, 0), feit = L.reduce((n, i) => n + i.feitas, 0), p = tot ? Math.round(feit / tot * 100) : 0, conq = L.filter(i => i.completa).length; return `<button class="mapacard pxbtn" data-a="go:mapa"><span class="mini"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9.5h17M3.5 14.5h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="px" style="font-size:9px;opacity:.85">MAPA DO ENEM</span><span style="font-family:var(--f-display);font-weight:700;font-size:16px">Volta ao mundo: ${p}%</span><span style="font-size:12px;opacity:.85">${conq} de ${L.length} ilhas conquistadas</span></span>${I.chevR}</button>`; })()}
     ${(() => {
       const linhaMateria = m => { const a = m.id === S.perfil.materia; const T = trilha(m); const p = T.total ? Math.round(T.done / T.total * 100) : 0; const onde = !T.total ? 'Sem lições ainda' : T.cur < 0 ? 'Concluída' : T.done === 0 ? 'Ainda não começou' : `Seção ${T.curUnit.si + 1} · Unidade ${T.curUnit.n}`; return `
@@ -2744,12 +2815,12 @@ const CURSOS = ['dev', 'log', 'dat']; // matérias-curso (Desenvolvimento de Sof
 const ILHAS = [
   // x/y no mapa base de 360×600 (o y é esticado conforme a altura da tela); barco: âncora do barco em relação ao pino, para não cobrir rótulos
   // idiomas: na viagem o aluno escolhe um deles (como no ENEM); só o escolhido conta para a ilha
-  {id: 'ling', nome: 'Linguagens', mats: ['por', 'ing', 'esp'], idiomas: ['ing', 'esp'], cor: '#F08A24', cor2: '#C8571D', x: 78, y: 112, decor: 'piramide', forma: 0, barco: [74, -8], icone: 'M4 5h16v10H9l-5 4z'},
-  {id: 'hum', nome: 'Humanas', mats: ['his', 'geo', 'fil'], cor: '#8FB569', cor2: '#2F5A14', x: 262, y: 96, decor: 'templo', forma: 1, barco: [-80, -8], icone: 'M3 20h18M5 9h14M7 9v10M12 9v10M17 9v10M12 3l8 5H4z'},
-  {id: 'nat', nome: 'Natureza', mats: ['bio', 'qui', 'fis'], cor: '#4CC3C1', cor2: '#0B6E6C', x: 280, y: 356, decor: 'foguete', forma: 2, barco: [46, -78], icone: 'M20 4c-8 0-14 4-14 12 0 2 .5 4 1 4 6-1 13-6 13-16zM6 20c2-6 6-9 10-11'},
-  {id: 'mat', nome: 'Matemática', mats: ['mat'], cor: '#A985F5', cor2: '#503C9D', x: 80, y: 352, decor: 'predios', forma: 1, barco: [80, 12], icone: 'M6 3h12v18H6zM9 7h6M9 12h2M13 12h2M9 16h2M13 16h2'},
-  {id: 'red', nome: 'Redação', mats: ['red'], cor: '#E0475B', cor2: '#8C2430', corTxt: '#E85C6E', x: 126, y: 488, decor: 'vulcao', forma: 2, barco: [68, -22], icone: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3'},
-  {id: 'extra', nome: 'Atualidades', mats: [], cor: '#5AA9E6', cor2: '#1B3F6E', x: 272, y: 494, decor: 'neve', forma: 0, barco: [64, -26], icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9.5h17M3.5 14.5h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'}
+  {id: 'ling', nome: 'Linguagens', mats: ['por', 'ing', 'esp'], idiomas: ['ing', 'esp'], cor: '#F08A24', cor2: '#B4501A', x: 78, y: 112, decor: 'piramide', forma: 0, barco: [74, -8], icone: 'M4 5h16v10H9l-5 4z', verde: '#B4D57E', areia: '#F1DFAA', detalhe: 'pier'},
+  {id: 'hum', nome: 'Humanas', mats: ['his', 'geo', 'fil'], cor: '#8FB569', cor2: '#2F5A14', x: 262, y: 96, decor: 'templo', forma: 1, barco: [-80, -8], icone: 'M3 20h18M5 9h14M7 9v10M12 9v10M17 9v10M12 3l8 5H4z', verde: '#9ACB78', areia: '#F5ECD2', detalhe: 'pedras'},
+  {id: 'nat', nome: 'Natureza', mats: ['bio', 'qui', 'fis'], cor: '#4CC3C1', cor2: '#0B6E6C', x: 284, y: 334, decor: 'foguete', forma: 2, barco: [46, -78], icone: 'M20 4c-8 0-14 4-14 12 0 2 .5 4 1 4 6-1 13-6 13-16zM6 20c2-6 6-9 10-11', verde: '#6DB46B', areia: '#E2D39C', detalhe: 'recife'},
+  {id: 'mat', nome: 'Matemática', mats: ['mat'], cor: '#A985F5', cor2: '#503C9D', x: 272, y: 494, decor: 'predios', forma: 1, barco: [64, -26], icone: 'M6 3h12v18H6zM9 7h6M9 12h2M13 12h2M9 16h2M13 16h2', verde: '#A7C39B', areia: '#DAD7CC', terra: '#7C6A55', terra2: '#5E4F40', detalhe: 'pier'},
+  {id: 'red', nome: 'Redação', mats: ['red'], cor: '#E0475B', cor2: '#8C2430', corTxt: '#E85C6E', x: 126, y: 488, decor: 'vulcao', forma: 2, barco: [68, -22], icone: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', verde: '#8C9C68', areia: '#A8A29A', terra: '#4E3E3D', terra2: '#3A2E2D', detalhe: 'pedras', pedra: '#5B5655'},
+  {id: 'extra', nome: 'Atualidades', mats: [], cor: '#5AA9E6', cor2: '#1B3F6E', x: 80, y: 352, decor: 'neve', forma: 0, barco: [80, 12], icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9.5h17M3.5 14.5h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18', verde: '#D3E6EC', areia: '#F2F6F8', detalhe: 'pedras'}
 ];
 // Idioma escolhido para a viagem (fica no aparelho); null = ainda não escolheu
 function idiomaViagem() {
@@ -2797,36 +2868,78 @@ const DECOR_ILHA = {
   vulcao: `<path d="M-32 10 L-9 -26 H9 L32 10Z" fill="#5A3A52"/><path d="M-24 10 L-10 -10 L-4 10Z" fill="#4A2E44"/><path d="M-9 -26 H9 L5 -18 H-5Z" fill="#F08A24"/><path d="M-3 -20 Q-7 -8 -12 2 M3 -20 Q7 -6 5 4" stroke="#E0475B" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle class="brasa" cx="0" cy="-30" r="3" fill="#F08A24"/><circle class="brasa" cx="6" cy="-34" r="2" fill="#FFD36A" style="--d:.4s"/>${palmeira(-42, 6, .8)}`,
   neve: `<path d="M-32 10 L-13 -24 L0 -8 L10 -28 L32 10Z" fill="#8FA8C8"/><path d="M-13 -24 L-7 -14 H-19Z M10 -28 L16 -17 H4Z" fill="#F2F2F2"/>${arvore(-28, 2, .8, '#2F5A14')}${arvore(28, 0, .9, '#3E7A1E')}<rect x="-4" y="0" width="8" height="8" fill="#8B5A2B"/><path d="M-6 0 L0 -5 L6 0Z" fill="#E0475B"/>`
 };
+// ícone da ilha em traço branco (o mesmo desenho do rótulo no mapa)
+const icIlha = (i, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${i.icone}"/></svg>`;
+// detalhe na borda d'água de cada ilha: píer de tábuas, pedras ou recife de coral
+const DETALHE_ILHA = {
+  pier: () => '<g transform="translate(38 16)"><rect width="28" height="5" rx="1" fill="#8B5A2B"/><path d="M0 1.6 H28" stroke="#C68642" stroke-width="1"/><rect x="4" y="5" width="2.2" height="8" fill="#5A3A1E"/><rect x="21" y="5" width="2.2" height="8" fill="#5A3A1E"/></g>',
+  pedras: c => `<g fill="${c}"><ellipse cx="52" cy="20" rx="6.5" ry="4.2"/><ellipse cx="60" cy="14" rx="4" ry="3"/><ellipse cx="-54" cy="18" rx="5" ry="3.4"/></g><g fill="rgba(255,255,255,.35)"><ellipse cx="50" cy="18" rx="2.6" ry="1.3"/><ellipse cx="-55" cy="16.5" rx="2" ry="1"/></g>`,
+  recife: () => '<g><circle cx="52" cy="22" r="3.2" fill="#FF8A80"/><circle cx="58" cy="18" r="2.3" fill="#FFB199"/><circle cx="47" cy="25" r="1.8" fill="#FFB199"/><circle cx="-54" cy="20" r="2.8" fill="#FF8A80"/></g>'
+};
 function ilhaSvg(i, idx, atual, sy, sx) {
   const w = 122, {cor, cor2} = i, x = i.x * sx, y = i.y * sy;
-  const verde = i.completa ? '#8FB569' : '#A9CF7E';
+  const verde = i.verde || '#A9CF7E', areia = i.areia || '#E9D8A6', terra = i.terra || '#8B5A2B', terra2 = i.terra2 || '#6B4320';
   const siglas = (i.precisaEscolher ? i.todasMaterias : i.materias).map(m => (m.sigla || m.nome.slice(0, 3)).toUpperCase()).join(' · ');
-  // o escalonamento da entrada era de .45s por ilha: a sexta só aparecia inteira aos 2,75s,
-  // e quem abria e fechava o mapa via um oceano pela metade
-  return `<g class="ilha${atual ? ' atual' : ''}" data-a="ilha:${i.id}" role="button" tabindex="0" aria-label="Ilha de ${esc(i.nome)}: ${i.precisaEscolher ? 'escolha o idioma' : i.pct + '% concluído'}" style="--d:${(idx * .12).toFixed(2)}s;transform-origin:${x}px ${y}px">
+  const barra = Math.round(62 * i.pct / 100);
+  // marolas: dois anéis que se abrem na água em volta da ilha, defasados entre si e entre as ilhas
+  return `<g class="ilha${atual ? ' atual' : ''}${i.completa ? ' feita' : ''}" data-a="ilha:${i.id}" role="button" tabindex="0" aria-label="Ilha de ${esc(i.nome)}: ${i.precisaEscolher ? 'escolha o idioma' : i.completa ? 'conquistada' : i.pct + '% concluído'}" style="--d:${(idx * .12).toFixed(2)}s;transform-origin:${x}px ${y}px">
     <g transform="translate(${x} ${y})">
+      <ellipse class="marola" cx="0" cy="12" rx="${w / 2 + 16}" ry="36" style="--m:0s"/><ellipse class="marola" cx="0" cy="12" rx="${w / 2 + 16}" ry="36" style="--m:.35s"/>
+      <g class="arte">
       <path d="${blob(w / 2 + 16, 36, i.forma, 10)}" fill="rgba(255,255,255,.14)"/>
+      <ellipse cx="2" cy="30" rx="${w / 2 + 4}" ry="20" fill="rgba(4,14,40,.26)"/>
       ${i.completa ? `<path class="aura" d="${blob(w / 2 + 24, 42, i.forma, 10)}" fill="none" stroke="#FFD36A" stroke-width="2" stroke-dasharray="5 7" opacity=".85"/>` : ''}
-      <path d="${blob(w / 2 + 2, 30, i.forma, 16)}" fill="#6B4320"/>
-      <path d="${blob(w / 2 + 2, 30, i.forma, 9)}" fill="#8B5A2B"/>
-      <path d="${blob(w / 2 + 2, 30, i.forma, 2)}" fill="#E9D8A6"/>
+      <path d="${blob(w / 2 + 2, 30, i.forma, 16)}" fill="${terra2}"/>
+      <path d="${blob(w / 2 + 2, 30, i.forma, 9)}" fill="${terra}"/>
+      <path d="${blob(w / 2 + 2, 30, i.forma, 2)}" fill="${areia}"/>
+      ${DETALHE_ILHA[i.detalhe] ? DETALHE_ILHA[i.detalhe](i.pedra || '#9AA3AE') : ''}
+      <path d="${blob(w / 2 + 5, 32, i.forma, 3)}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 6"/>
       <path d="${blob(w / 2 - 8, 24, i.forma, 0)}" fill="${verde}"/>
       <path d="${blob(w / 2 - 22, 14, i.forma, -5)}" fill="rgba(255,255,255,.14)"/>
       <g transform="translate(0 -2)">${DECOR_ILHA[i.decor] || ''}</g>
       ${i.completa ? `<g class="bandeira" style="transform-origin:44px -26px"><path d="M44 -26 V-56" stroke="#5A3A1E" stroke-width="2"/><path d="M45 -56 H64 L59 -50 L64 -44 H45Z" fill="#FFD36A"/></g><g fill="#FFD36A">${[[-40, -36, 0], [28, -44, .9], [-6, -54, 1.6]].map(([px, py, d]) => `<g transform="translate(${px} ${py})"><path class="brilho" style="--d:${d}s" d="M0 -5 L1.4 -1.4 5 0 1.4 1.4 0 5 -1.4 1.4 -5 0 -1.4 -1.4Z"/></g>`).join('')}</g>` : ''}
+      </g>
     </g>
-    <g class="pino${atual ? ' pula' : ''}">${atual ? `<circle class="halo" cx="${x}" cy="${y + 42}" r="10" fill="${cor}" style="transform-origin:${x}px ${y + 42}px"/>` : ''}<circle cx="${x}" cy="${y + 42}" r="9" fill="#fff" stroke="${cor}" stroke-width="3"/>${i.completa ? `<path d="M${x - 4} ${y + 42} l3 3 5 -6" stroke="${cor2}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y + 42}" r="3.5" fill="${cor}"/>`}</g>
-    <g transform="translate(${x - 66} ${y + 54})"><rect x="2" y="3" width="132" height="46" rx="12" fill="rgba(8,12,34,.4)"/><rect ${atual ? 'class="foco" ' : ''}width="132" height="46" rx="12" fill="rgba(12,20,56,.86)" stroke="${atual ? '#FFD36A' : cor}" stroke-width="${atual ? 2.2 : 1.5}"/><circle cx="19" cy="23" r="12" fill="${cor}"/><circle cx="19" cy="23" r="12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><g transform="translate(11 15) scale(.66)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${i.icone}"/></g><text x="38" y="18" fill="#fff" font-weight="700" font-size="12" style="font-family:var(--f-display)">${esc(i.nome)}</text><text x="38" y="29" fill="rgba(255,255,255,.8)" font-size="8.5" font-weight="600">${esc(siglas)}</text>${i.precisaEscolher ? '' : `<rect x="38" y="35" width="58" height="5" rx="2.5" fill="rgba(255,255,255,.2)"/><rect x="38" y="35" width="${Math.round(58 * i.pct / 100)}" height="5" rx="2.5" fill="${cor}"/>`}<text x="124" y="41" text-anchor="end" fill="${i.corTxt || cor}" font-weight="700" font-size="${i.precisaEscolher ? 8 : 10.5}" class="num">${i.precisaEscolher ? 'ESCOLHA O IDIOMA' : i.pct + '%'}</text><g><circle r="7.5" fill="${cor}" stroke="#fff" stroke-width="1.6"/><text y="2.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" class="num">${idx + 1}</text></g></g>
+    <g class="pino${atual ? ' pula' : ''}">${atual ? `<circle class="halo" cx="${x}" cy="${y + 42}" r="10" fill="${cor}" style="transform-origin:${x}px ${y + 42}px"/>` : ''}<circle cx="${x}" cy="${y + 42}" r="9" fill="#fff" stroke="${cor}" stroke-width="3"/><circle cx="${x}" cy="${y + 42}" r="3.5" fill="${cor}"/></g>
+    <g transform="translate(${x - 70} ${y + 56})"><g class="rotulo">
+      <rect y="4" width="140" height="48" rx="14" fill="rgba(4,14,40,.32)"/>
+      <rect ${atual ? 'class="foco" ' : ''}width="140" height="48" rx="14" fill="#fff" stroke="${atual ? '#FFC93C' : '#fff'}" stroke-width="${atual ? 3 : 1}"/>
+      <circle cx="23" cy="24" r="13" fill="${cor}"/><g transform="translate(15 16) scale(.66)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${i.icone}"/></g>
+      <text x="43" y="20" fill="#010F2E" font-weight="700" font-size="12.5" style="font-family:var(--f-display)">${esc(i.nome)}</text>
+      <text x="43" y="31.5" fill="#56607A" font-size="8.5" font-weight="600">${esc(siglas)}</text>
+      ${i.precisaEscolher || i.completa ? `<text x="43" y="43" fill="${cor2}" font-size="9" font-weight="700">${i.completa ? 'Conquistada' : 'Escolha o idioma'}</text>` : `<rect x="43" y="37" width="62" height="6" rx="3" fill="#E5EAF5"/>${barra ? `<rect x="43" y="37" width="${Math.max(6, barra)}" height="6" rx="3" fill="${cor}"/>` : ''}<text x="131" y="43" text-anchor="end" fill="${cor2}" font-weight="700" font-size="10.5" class="num">${i.pct}%</text>`}
+      <g transform="translate(3 3)"><circle r="9.5" fill="${i.completa ? '#FFD36A' : cor}" stroke="#fff" stroke-width="2"/>${i.completa ? '<path d="M-4 0 l3 3 5 -6" stroke="#7A5200" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : `<text y="3" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" class="num">${idx + 1}</text>`}</g>
+    </g></g>
   </g>`;
 }
-/* ---------- a travessia do barco ----------
-   O barco segue a rota desenhada no mapa — a mesma polilinha que liga as ilhas na ordem —
-   parando em cada ponto do caminho, em vez de cortar em linha reta pelo mar (e por cima da
-   ilha do castelo, que fica bem no meio).
+/* ---------- a rota e a travessia do barco ----------
+   A rota é uma curva suave (Catmull-Rom convertida em Bézier cúbica) que passa por todas as
+   ilhas na ordem do roteiro e termina no castelo. Cada perna vem com amostras da própria curva:
+   o barco navega por elas, então segue exatamente o traço desenhado, sem cortar caminho.
    A posição mora aqui durante a viagem porque a folha da ilha sobe no meio dela e redesenha
    a tela: sem isso, o redesenho jogaria o barco direto no destino. */
-let rotaPts = null, barcoEmTransito = null, remandoRaf = 0;
-function navegarBarco(paradas) {
+let rotaPts = null, rotaPernas = null, barcoEmTransito = null, remandoRaf = 0, barcoVira = false;
+function rotaSuave(pts) {
+  const P = k => pts[Math.max(0, Math.min(pts.length - 1, k))], f = v => v.toFixed(1);
+  const pernas = [];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = P(k - 1), p1 = P(k), p2 = P(k + 1), p3 = P(k + 2);
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    const am = [];
+    for (let n = 0; n <= 14; n++) {
+      const t = n / 14, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t;
+      am.push([A * p1[0] + B * c1[0] + C * c2[0] + D * p2[0], A * p1[1] + B * c1[1] + C * c2[1] + D * p2[1]]);
+    }
+    pernas.push({c: ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`, am});
+  }
+  // trecho da curva entre a parada "de" e a parada "ate" (índices de pts)
+  // comprimento aproximado de um trecho (soma das cordas das amostras), para desenhar o traço aos poucos
+  const comp = (de, ate) => pernas.slice(de, ate).reduce((n, p) => n + p.am.slice(1).reduce((m, q, k) => m + Math.hypot(q[0] - p.am[k][0], q[1] - p.am[k][1]), 0), 0);
+  const d = (de, ate) => ate > de ? `M${f(pts[de][0])} ${f(pts[de][1])}` + pernas.slice(de, ate).map(p => p.c).join('') : '';
+  return {pernas, d, comp};
+}
+function navegarBarco(paradas, aoChegar, durFixa) {
   cancelAnimationFrame(remandoRaf);
   const pernas = [];
   let total = 0;
@@ -2834,9 +2947,10 @@ function navegarBarco(paradas) {
     const c = Math.hypot(paradas[k][0] - paradas[k - 1][0], paradas[k][1] - paradas[k - 1][1]);
     pernas.push(c); total += c;
   }
-  if (!total) { barcoEmTransito = null; return; }
-  const dur = Math.min(4000, Math.max(1300, total * 4.4));  // viagem longa demora mais, mas com teto
+  if (!total) { barcoEmTransito = null; if (aoChegar) aoChegar(); return; }
+  const dur = durFixa || Math.min(1800, Math.max(900, total * 2.4));  // viagem longa demora mais, mas com teto baixo: ninguém espera o barco
   const t0 = performance.now();
+  let px = paradas[0][0];
   (function quadro(t) {
     const p = Math.min(1, (t - t0) / dur);
     const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // acelera ao zarpar, freia ao atracar
@@ -2848,23 +2962,23 @@ function navegarBarco(paradas) {
     barcoEmTransito = [x, y];
     const g = app.querySelector('.barcopos');
     if (g) g.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // a proa aponta para onde o barco vai: indo para a esquerda, o desenho espelha
+    if (Math.abs(x - px) > .6) { const vira = x < px; if (vira !== barcoVira) { barcoVira = vira; const v = app.querySelector('.barcovira'); if (v) v.style.transform = vira ? 'scaleX(-1)' : ''; } px = x; }
     if (p < 1) remandoRaf = requestAnimationFrame(quadro);
-    else { remandoRaf = 0; barcoEmTransito = null; }
+    else { remandoRaf = 0; barcoEmTransito = null; if (aoChegar) aoChegar(); }
   })(t0);
 }
-// As paradas: larga a amarração, entra na linha, segue a rota ponto a ponto e atraca na outra
-// ponta. Sem o primeiro desvio até a linha, o barco saía do ancoradouro cortando na diagonal.
+// As paradas: larga a amarração, entra na curva, segue as amostras perna a perna e atraca na
+// outra ponta. Voltando no roteiro, as pernas são percorridas de trás para a frente.
 function paradasDaRota(L, de, para) {
-  if (!rotaPts || de < 0 || para < 0 || de === para) return null;
-  const passo = de < para ? 1 : -1;
+  if (!rotaPts || !rotaPernas || de < 0 || para < 0 || de === para) return null;
   const atracar = k => [rotaPts[k][0] + L[k].barco[0], rotaPts[k][1] + L[k].barco[1]];
   const out = [atracar(de)];
-  for (let k = de; k !== para + passo; k += passo) out.push([rotaPts[k][0], rotaPts[k][1]]);
+  if (de < para) for (let k = de; k < para; k++) out.push(...rotaPernas[k].am);
+  else for (let k = de - 1; k >= para; k--) out.push(...rotaPernas[k].am.slice().reverse());
   out.push(atracar(para));
   return out;
 }
-// A ilha onde o barco está: a última em que o aluno tocou, lembrada entre sessões.
-// Na primeira vez (ou se o conteúdo mudou e a ilha sumiu), ele parte da ilha sugerida.
 function ilhaDoBarco(L) {
   let id = V.ilhaBarco;
   if (!id) { try { id = localStorage.getItem('fj-barco'); } catch (e) {} }
@@ -2874,18 +2988,22 @@ function ilhaDoBarco(L) {
 function screenMapa() {
   const L = ilhas(); const cur = L.findIndex(i => !i.completa && (i.total > 0 || i.precisaEscolher)); const completa = L.length > 0 && cur < 0;
   const tot = L.reduce((n, i) => n + i.total, 0), feit = L.reduce((n, i) => n + i.feitas, 0), pct = tot ? Math.round(feit / tot * 100) : 0;
+  const conq = L.filter(i => i.completa).length;
   const cfg = avatarCfg(S.perfil.avatar) || AV_PADRAO;
-  // altura do mapa: preenche o que sobra da tela (topo + faixa de progresso ocupam ~150px), entre 560 e 820 no mapa base
-  // o SVG ocupa o espaço que sobra (flex) e se encaixa nele sem rolagem; o viewBox segue a proporção da tela, entre 600 e 820 de altura no mapa base
-  const cw = Math.max(300, app.clientWidth || 390), ch = Math.max(380, (app.clientHeight || 760) - 156);
-  const H = Math.round(Math.min(820, Math.max(600, 360 * ch / cw))), sy = H / 600;
-  // em tela larga (tablet, desktop, paisagem) o mapa alarga junto e as ilhas se espalham, em vez de sobrar mar vazio nas laterais
-  const W = Math.round(Math.min(640, Math.max(360, cw * H / ch))), sx = W / 360;
+  // O oceano ocupa toda a área livre. No computador (≥1100px) o roteiro fica numa coluna de 380px
+  // à direita; no celular e no tablet, a faixa de progresso fica em cima e a próxima parada embaixo.
+  const larg = app.clientWidth || 390, alt = app.clientHeight || 760, comRoteiro = larg >= 1100;
+  const cw = Math.max(300, larg - (comRoteiro ? 380 : 0)), ch = Math.max(380, alt - (comRoteiro ? 60 : 210));
+  // o viewBox segue a proporção da área: entre 600 e 820 de altura no mapa base, e o mapa alarga
+  // junto com a tela (até 1000) para as ilhas se espalharem em vez de sobrar mar vazio nas laterais
+  // 24 unidades de folga embaixo: o rótulo da ilha mais baixa (com a sombra) não encosta na borda
+  const H = Math.round(Math.min(844, Math.max(624, 360 * ch / cw))), sy = (H - 24) / 600;
+  const W = Math.round(Math.min(1000, Math.max(360, cw * H / ch))), sx = W / 360;
   const pts = L.map(i => [i.x * sx, i.y * sy + 42]); pts.push([W / 2, 282 * sy + 24]);
-  rotaPts = pts;                                   // o barco navega por estes pontos
+  const R = rotaSuave(pts);
+  rotaPts = pts; rotaPernas = R.pernas;              // o barco navega por estas curvas
   const upto = completa ? pts.length - 1 : Math.max(0, cur);
-  const poly = p => p.map(([a, b]) => `${a} ${b.toFixed(1)}`).join(' L ');
-  const feito = pts.slice(0, upto + 1), resto = pts.slice(upto);
+  const dFeito = R.d(0, upto), dResto = R.d(upto, pts.length - 1), lFeito = Math.ceil(R.comp(0, upto)) + 2;
   const kb = ilhaDoBarco(L);
   const [bx, by] = barcoEmTransito ? barcoEmTransito                       // no meio da travessia: fica onde está
     : completa ? [112 * sx, 290 * sy]
@@ -2894,11 +3012,11 @@ function screenMapa() {
   const hora = new Date().getHours(), noite = hora >= 18 || hora < 6;
   const marA = noite ? '#17336B' : '#2E6BB0', marB = noite ? '#0B1E45' : '#1B4F8F';
   // desenhado na origem e colocado no lugar por transform: trocar o transform faz o barco
-  // navegar sozinho pela transição do CSS, sem recriar o elemento
-  const barco = `<g class="barcopos" style="transform:translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)">
+  // navegar sem recriar o elemento. O grupo do meio espelha o barco conforme o sentido da viagem.
+  const barco = `<g class="barcopos" style="transform:translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)"><g class="barcovira"${barcoVira ? ' style="transform:scaleX(-1)"' : ''}>
     <path class="esteira" d="M-48 8 q16 5 30 3" stroke="rgba(255,255,255,.5)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     <g class="barco"><ellipse cx="0" cy="11" rx="22" ry="4" fill="rgba(255,255,255,.35)"/><path d="M-18 2 Q0 15 18 2 L14 -4 H-14Z" fill="#8B5A2B"/><path d="M-14 -4 H14 V-1 H-14Z" fill="#C68642"/><path d="M3 -6 V-34 L19 -14Z" fill="#F2F2F2"/><path d="M3 -20 L12 -16" stroke="#E0475B" stroke-width="3"/><path d="M3 -34 V-4" stroke="#5A3A1E" stroke-width="1.5"/>${avatarSvg(cfg, 24, 'Você').replace('<svg ', '<svg x="-17" y="-30" ')}</g>
-  </g>`;
+  </g></g>`;
   const nuvem = (y, s, t, d) => `<g class="nuvem" style="--t:${t}s;--d:${d}s"><g transform="translate(0 ${(y * sy).toFixed(0)}) scale(${s})" fill="rgba(255,255,255,.85)"><ellipse cx="30" cy="0" rx="30" ry="12"/><circle cx="18" cy="-8" r="12"/><circle cx="40" cy="-10" r="15"/></g></g>`;
   const passaro = (y, t, d) => `<g class="nuvem" style="--t:${t}s;--d:${d}s"><g transform="translate(0 ${(y * sy).toFixed(0)})"><path class="asa" d="M0 0 q4 -5 8 0 q4 -5 8 0" stroke="rgba(255,255,255,.9)" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>`;
   const cy = 282 * sy;
@@ -2912,23 +3030,38 @@ function screenMapa() {
   const ondas = [[30, 190], [330, 60], [20, 420], [340, 380], [200, 560], [60, 580], [300, 540], [180, 40], [250, 200], [120, 250]].map(([x, y], k) => `<path class="onda" style="--d:${(k * .4).toFixed(1)}s" d="M${(x * sx).toFixed(0)} ${(y * sy).toFixed(0)} q6 -5 12 0 t12 0" stroke="rgba(255,255,255,.7)" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('');
   const bussola = `<g transform="translate(${W - 34} 34)" opacity=".9"><circle r="22" fill="rgba(12,20,56,.5)" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/><path d="M0 -16 L4 0 L0 16 L-4 0Z" fill="#E0475B"/><path d="M-16 0 L0 -4 L16 0 L0 4Z" fill="#F2F2F2"/><circle r="2.5" fill="#FFD36A"/><text y="-17.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">N</text></g>`;
   const farol = `<g transform="translate(26 ${(252 * sy).toFixed(0)})"><ellipse cx="0" cy="10" rx="16" ry="6" fill="#6B4320"/><ellipse cx="0" cy="7" rx="16" ry="6" fill="#8B5A2B"/><path d="M-6 6 L-4 -18 H4 L6 6Z" fill="#F2F2F2"/><path d="M-5 -2 H5 M-5 -9 H5" stroke="#E0475B" stroke-width="3"/><rect x="-4" y="-24" width="8" height="6" fill="#1B2140"/><circle class="luz" cx="0" cy="-21" r="2.5" fill="#FFD36A"/><path d="M-5 -24 L0 -29 L5 -24Z" fill="#E0475B"/></g>`;
-  const baleia = `<g transform="translate(${W - 60} ${H - 22})"><g class="baleia"><path d="M-22 0 Q-20 -12 0 -12 Q18 -12 22 -2 L30 -8 L28 2 L22 2 Q10 6 -8 4 Q-20 4 -22 0Z" fill="#2E6BB0" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/><circle cx="-10" cy="-5" r="1.5" fill="#fff"/><path class="jato" d="M-4 -12 q-3 -8 0 -12 M-4 -12 q3 -8 0 -12" stroke="rgba(255,255,255,.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g>`;
+  const baleia = `<g transform="translate(${W - 44} ${(268 * sy).toFixed(0)})"><g class="baleia"><path d="M-22 0 Q-20 -12 0 -12 Q18 -12 22 -2 L30 -8 L28 2 L22 2 Q10 6 -8 4 Q-20 4 -22 0Z" fill="#2E6BB0" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/><circle cx="-10" cy="-5" r="1.5" fill="#fff"/><path class="jato" d="M-4 -12 q-3 -8 0 -12 M-4 -12 q3 -8 0 -12" stroke="rgba(255,255,255,.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g>`;
   const peixe = (x, y, d) => `<g transform="translate(${(x * sx).toFixed(0)} ${(y * sy).toFixed(0)})"><g class="peixe" style="--d:${d}s"><path d="M-8 0 Q-1 -5 6 0 Q-1 5 -8 0Z M6 0 l6 -4 v8z" fill="rgba(255,255,255,.8)"/><circle cx="-4" cy="-1" r="1" fill="#1B4F8F"/></g></g>`;
-  return `<header class="topbar"><button class="iconbtn" data-a="go:materias" aria-label="Voltar">${I.back}</button><h1>Mapa do ENEM</h1></header>
-  <div class="scroll" id="sc" style="background:${marB};display:flex;flex-direction:column;overflow:hidden">
-    <div class="mapatopo" style="background:${marA}">${avatarSvg(cfg, 40, 'Seu avatar')}<div class="grow" style="min-width:0"><span class="px" style="font-size:8.5px;opacity:.85;white-space:nowrap">VOLTA AO MUNDO · ${L.filter(i => i.completa).length}/${L.length} ILHAS</span><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#FFD36A,#F08A24);border-radius:4px;transition:width .6s ease"></i></div><span style="font-size:11px;opacity:.9;margin-top:3px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${completa ? 'Todas as ilhas conquistadas!' : cur >= 0 ? L[cur].precisaEscolher ? `Ilha atual: <b>${esc(L[cur].nome)}</b> · toque nela e escolha o idioma` : `Ilha atual: <b>${esc(L[cur].nome)}</b> · conclua as lições dela` : 'Nenhuma lição publicada ainda.'}</span></div><b class="num" style="font-size:20px;color:#FFD36A" data-count="${pct}" data-suf="%" data-delay="200">0%</b></div>
-    <svg class="mapa" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="flex:1;min-height:0;width:100%;height:auto;background:${marB};--mw:${W + 140}px" aria-label="Mapa com as ilhas de cada área do ENEM">
-      <defs><linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${marA}"/><stop offset="1" stop-color="${marB}"/></linearGradient><pattern id="marolas" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.07)" stroke-width="2" fill="none"/></pattern></defs>
-      <rect width="${W}" height="${H}" fill="url(#mar)"/><rect width="${W}" height="${H}" fill="url(#marolas)"/>${noite ? `<g fill="#fff">${[[40, 30, 1.2], [120, 18, .8], [200, 40, 1], [250, 14, .9], [300, 70, .7], [20, 90, .8], [340, 110, 1], [160, 80, .6], [80, 130, .9]].map(([x, y, r]) => `<circle class="estrela" cx="${(x * sx).toFixed(0)}" cy="${y}" r="${r}"/>`).join('')}</g><g transform="translate(58 58)"><circle r="16" fill="#FFF3C4"/><circle cx="6" cy="-3" r="13" fill="${marA}"/><circle cx="-6" cy="4" r="2" fill="#F4E4A8"/></g>` : `<g transform="translate(58 54)"><g class="sol">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0 -17 V-23" stroke="#FFD36A" stroke-width="3" stroke-linecap="round"/>`).join('')}</g><circle r="13" fill="#FFD36A"/><circle cx="-4" cy="-4" r="4" fill="#FFF8D6" opacity=".8"/></g>`}${ondas}
+  const alvo = cur >= 0 ? L[cur] : null;
+  const statusIlha = i => i.precisaEscolher ? 'Escolher idioma' : i.completa ? 'Conquistada' : i.total ? i.pct + '%' : 'Sem lições';
+  const frase = completa ? 'Todas as ilhas conquistadas!' : alvo ? (alvo.precisaEscolher ? `Próxima: <b>${esc(alvo.nome)}</b> · escolha o idioma` : `Próxima: <b>${esc(alvo.nome)}</b> · ${alvo.feitas} de ${alvo.total} lições`) : 'Nenhuma lição publicada ainda.';
+  const roteiro = `<aside class="roteiro" aria-label="Roteiro da volta ao mundo">
+      <div class="rt-topo">${avatarSvg(cfg, 52, 'Seu avatar')}<div class="grow" style="min-width:0"><h2>Volta ao mundo</h2><span class="sub">${conq} de ${L.length} ilhas conquistadas</span></div><b class="num rt-pct" data-count="${pct}" data-suf="%" data-delay="200">0%</b></div>
+      <div class="mt-bar rt-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da volta ao mundo"><i style="width:${pct}%"></i></div>
+      <p class="rt-frase">${frase}</p>
+      <h3>Roteiro sugerido</h3>
+      <ol class="rt-lista">${L.map((i, k) => `<li><button class="rt-ilha${k === cur ? ' atual' : ''}${i.completa ? ' feita' : ''}" data-a="ilha:${i.id}" style="--c:${i.cor};--c2:${i.cor2}"><span class="rt-n">${i.completa ? I.check(16, 3) : k + 1}</span><span class="grow" style="min-width:0"><b>${esc(i.nome)}</b><small>${esc((i.precisaEscolher ? i.todasMaterias : i.materias).map(m => m.nome).join(', '))}</small>${i.precisaEscolher ? '' : `<span class="rt-barra"><i style="width:${i.pct}%"></i></span>`}</span><span class="rt-st">${k === cur ? 'Próxima' : statusIlha(i)}</span></button></li>`).join('')}</ol>
+      <p class="rt-dica"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16 q9 6 18 0 l-2 -3 H5z M12 13 V3 l6 7 h-6"/></svg><span>A ordem é só uma sugestão: toda ilha está aberta. O barco mostra onde você está; toque numa ilha para navegar até ela.</span></p>
+    </aside>`;
+  const dock = `<button class="mapadock" ${alvo ? `data-a="ilha:${alvo.id}"` : 'disabled'}><span class="md-ico" style="background:${alvo ? alvo.cor : '#FFC93C'}">${alvo ? icIlha(alvo, 22) : I.check(22, 3)}</span><span class="grow" style="min-width:0"><small>${completa ? 'Volta ao mundo completa' : alvo ? `Próxima parada · ${cur + 1} de ${L.length}` : 'Mapa do ENEM'}</small><b>${alvo ? 'Ilha de ' + esc(alvo.nome) : completa ? 'Todas as ilhas são suas' : 'Nenhuma lição publicada'}</b></span>${alvo ? `<span class="md-st">${alvo.precisaEscolher ? 'Escolher idioma' : `<span class="num">${alvo.pct}%</span>`}</span>${I.chevR}` : ''}</button>`;
+  return `<header class="topbar mapabar"><button class="iconbtn" data-a="go:materias" aria-label="Voltar">${I.back}</button><h1>Mapa do ENEM</h1></header>
+  <div class="scroll mapascroll" id="sc" style="background:${marB}">
+    <div class="mapaarea">
+      <div class="mapatopo" style="background:${marA}">${avatarSvg(cfg, 40, 'Seu avatar')}<div class="grow" style="min-width:0"><div class="mt-l"><b>Volta ao mundo</b><span>${conq} de ${L.length} ilhas</span></div><div class="mt-bar"><i style="width:${pct}%"></i></div></div><b class="num mt-pct" data-count="${pct}" data-suf="%" data-delay="200">0%</b></div>
+      <svg class="mapa" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="flex:1;min-height:0;width:100%;height:auto;background:${marB};--mw:${W + 140}px" aria-label="Mapa com as ilhas de cada área do ENEM">
+      <defs><linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${marA}"/><stop offset="1" stop-color="${marB}"/></linearGradient><radialGradient id="raso" cx=".5" cy=".47" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><pattern id="marolas" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 q10 -8 20 0 t20 0" stroke="rgba(255,255,255,.09)" stroke-width="2" fill="none"/></pattern></defs>
+      <rect width="${W}" height="${H}" fill="url(#mar)"/><rect width="${W}" height="${H}" fill="url(#raso)"/><g class="marolas"><rect x="-40" width="${W + 80}" height="${H}" fill="url(#marolas)"/></g>${noite ? `<g fill="#fff">${[[40, 30, 1.2], [120, 18, .8], [200, 40, 1], [250, 14, .9], [300, 70, .7], [20, 90, .8], [340, 110, 1], [160, 80, .6], [80, 130, .9]].map(([x, y, r]) => `<circle class="estrela" cx="${(x * sx).toFixed(0)}" cy="${y}" r="${r}"/>`).join('')}</g><g transform="translate(58 58)"><circle r="16" fill="#FFF3C4"/><circle cx="6" cy="-3" r="13" fill="${marA}"/><circle cx="-6" cy="4" r="2" fill="#F4E4A8"/></g>` : `<g transform="translate(58 54)"><g class="sol">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0 -17 V-23" stroke="#FFD36A" stroke-width="3" stroke-linecap="round"/>`).join('')}</g><circle r="13" fill="#FFD36A"/><circle cx="-4" cy="-4" r="4" fill="#FFF8D6" opacity=".8"/></g>`}${ondas}
       ${nuvem(70, .6, 55, -20)}${nuvem(360, .45, 70, -48)}${nuvem(520, .5, 62, -10)}${passaro(150, 38, -30)}${passaro(158, 42, -26)}
-      ${farol}${baleia}${peixe(344, 250, 2)}${peixe(28, 478, 4.5)}
-      ${feito.length > 1 ? `<path d="M ${poly(feito)}" stroke="#6B4320" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M ${poly(feito)}" stroke="#C68642" stroke-width="5" fill="none" stroke-linecap="butt" stroke-dasharray="5 3"/>` : ''}
-      ${resto.length > 1 ? `<path class="rota" d="M ${poly(resto)}" stroke="rgba(255,255,255,.75)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${farol}${baleia}
+      ${dResto ? `<path class="rota" d="${dResto}" stroke="rgba(255,255,255,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
+      ${dFeito ? `<g class="rotafeita" style="--len:${lFeito}"><path d="${dFeito}" stroke="#7A4A1C" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${dFeito}" stroke="#FFD36A" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>` : ''}
       ${castelo}
       ${L.map((i, k) => ilhaSvg(i, k, k === cur, sy, sx)).join('')}
       ${barco}${bussola}
-    </svg>
-    <div class="mapalegenda" style="background:${marB}"><span><i class="lg-ilha"></i>ilha = área do ENEM</span><span><i class="lg-flag"></i>conquistada</span><span><i class="lg-rota"></i>rota</span><span><i class="lg-num">1</i>ordem sugerida</span><span>barco = você está aqui</span></div>
+      </svg>
+      ${dock}
+    </div>
+    ${roteiro}
   </div>${V.sheet === 'ilha' ? sheetIlha() : ''}`;
 }
 function sheetIlha() {
@@ -2944,6 +3077,22 @@ function sheetIlha() {
 // Se a tela mudar de tamanho (girar o celular, redimensionar a janela), o mapa recalcula a proporção
 window.addEventListener('resize', () => { if (S && V.screen === 'mapa') render(false); });
 // Avisa (uma vez) quando uma ilha nova foi conquistada ou a volta ao mundo foi completada
+// Quando a próxima ilha do roteiro avançou desde a última visita ao mapa, o barco navega sozinho
+// até ela enquanto a rota dourada se desenha: o trecho dourado e o barco contam a mesma história.
+function viagemDeConquista() {
+  const L = ilhas(), alvo = L.findIndex(i => !i.completa && (i.total > 0 || i.precisaEscolher));
+  if (alvo < 0) return;
+  let visto = -1; try { const v = localStorage.getItem('fj-mapa-cur'); if (v !== null) visto = +v; } catch (e) {}
+  try { localStorage.setItem('fj-mapa-cur', String(alvo)); } catch (e) {}
+  if (SEM_MOV || visto < 0 || alvo <= visto) return;      // primeira visita, nada novo ou movimento reduzido
+  const de = ilhaDoBarco(L); if (de < 0 || de >= alvo) return;
+  setTimeout(() => {
+    if (V.screen !== 'mapa' || V.sheet) return;
+    const paradas = paradasDaRota(L, de, alvo); if (!paradas) return;
+    V.ilhaBarco = L[alvo].id; try { localStorage.setItem('fj-barco', V.ilhaBarco); } catch (e) {}
+    navegarBarco(paradas, null, 1400);
+  }, 400);
+}
 function celebrarIlhas() {
   let vistas = []; try { vistas = JSON.parse(localStorage.getItem('fj-ilhas') || '[]'); } catch (e) {}
   const L = ilhas(); const novas = L.filter(i => i.completa && !vistas.includes(i.id));
@@ -3204,7 +3353,7 @@ function render(reset) {
   if (V.screen === 'jornada' && V.scrollTo) { V.scrollTo = false; const n = document.getElementById('cur-node'); if (n && sc2) sc2.scrollTop = Math.max(0, n.offsetTop - sc2.clientHeight / 2 + 40); }
   if (V.screen === 'turma' && reset) { carregarRankingTurma(); carregarDinamicaAtiva(); carregarDuelos(); }
   if (V.screen === 'praticar' && reset) carregarRecomendacoes();
-  if (V.screen === 'mapa' && reset) celebrarIlhas();
+  if (V.screen === 'mapa' && reset) { celebrarIlhas(); viagemDeConquista(); }
   if (V.screen === 'ligas' && reset) { const m = document.getElementById('me-row'), s = app.querySelector('.scroll'); if (m && s) s.scrollTop = Math.max(0, m.offsetTop - s.offsetTop - s.clientHeight / 2); }
   if (V.editNome) { const i = document.getElementById('nome-inp'); if (i && document.activeElement !== i) i.focus(); }
   lastScreen = V.screen;
@@ -3266,17 +3415,17 @@ async function act(a) {
     case 'share': return compartilharOfensiva();  // imagem de story (1080×1920) gerada no aparelho; cai para texto+link se o aparelho não compartilhar arquivo
     case 'edit-nome': V.editNome = true; return render();
     case 'ilha': {
-      // o barco zarpa primeiro e a folha sobe meio segundo depois: ela cobre a metade de baixo
-      // do mapa, que é justamente para onde o barco vai quando a ilha tocada fica lá embaixo
+      // o barco zarpa e a folha da ilha só sobe quando ele atraca: assim a viagem fica à vista.
+      // Tocar de novo a mesma ilha no meio da viagem abre a folha na hora.
       const L = ilhas(), de = ilhaDoBarco(L), para = L.findIndex(i => i.id === x);
       const paradas = SEM_MOV ? null : paradasDaRota(L, de, para);
+      if (paradas && barcoEmTransito) paradas[0] = [barcoEmTransito[0], barcoEmTransito[1]];   // trocou de destino no meio do caminho: parte de onde está
       V.ilhaBarco = x; vib(8);
       try { localStorage.setItem('fj-barco', x); } catch (e) {}
       clearTimeout(zarpando);
       if (!paradas) { V.ilha = x; V.sheet = 'ilha'; return render(); }
+      navegarBarco(paradas, () => { if (V.screen !== 'mapa' || V.ilhaBarco !== x) return; V.ilha = x; V.sheet = 'ilha'; render(); });
       render();
-      navegarBarco(paradas);
-      zarpando = setTimeout(() => { if (V.screen !== 'mapa') return; V.ilha = x; V.sheet = 'ilha'; render(); }, 600);
       return;
     }
     case 'avatar': { const atual = avatarCfg(S.perfil.avatar); V.avatarEdit = {cfg: atual || avatarAleatorio(), inicialTxt: atual ? avatarTxt(atual) : '', cat: 'sk', salvando: false, hist: [], n: 0}; V.sheet = 'avatar'; V.editNome = false; return render(); }
