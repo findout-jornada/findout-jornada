@@ -397,6 +397,55 @@ select.inp{cursor:pointer}
 .barrow>b.num{text-align:right}
 .bar{display:block;height:10px;background:var(--primary-l);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--act);border-radius:999px;transition:width .3s ease}
+/* Desempenho por matéria (0066): lista do raio-x e mapa de calor da turma */
+.dm-lista{display:flex;flex-direction:column;container-type:inline-size}
+.dm{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 46px minmax(0,170px) 150px;grid-template-areas:"nome barra pct meta selo";gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dm:last-child{border-bottom:0}
+.dm-nome{grid-area:nome;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600}
+.dm-nome span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dm .bar{grid-area:barra;position:relative;overflow:visible}
+.dm .bar i{position:relative;z-index:1}
+.dm .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--line2);border-radius:1px;z-index:0}
+.dm-pct{grid-area:pct;text-align:right;font-weight:700}
+.dm-meta{grid-area:meta;font-size:12.5px;color:var(--muted);display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+.dm-selo{grid-area:selo;justify-self:end}
+.dm-tend{display:inline-flex;align-items:center;gap:3px;font-weight:600;white-space:nowrap}
+.dm-tend svg{flex-shrink:0}
+.dm-tend.sobe{color:var(--green-d)}.dm-tend.cai{color:var(--red-d)}.dm-tend.est{color:var(--fg2)}
+.dm.fraco .dm-nome,.dm.fraco .dm-pct,.dm.fraco .bar{opacity:.55}
+.dm.fraco .bar i{background:var(--line2)!important}
+.dm-resumo{margin:0;font-size:15px;line-height:1.5;text-wrap:pretty}
+.dm-resumo b{font-weight:700}
+.dm-nota{font-size:11px;color:var(--muted)}
+@container (max-width:600px){
+  .dm{grid-template-columns:minmax(0,1fr) auto 46px;grid-template-areas:"nome selo selo" "barra barra pct" "meta meta meta";gap:6px 10px}
+}
+.reforco{display:flex;flex-direction:column}
+.reforco>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.reforco>div:last-child{border-bottom:0}
+.reforco .dm-nome{grid-area:auto;font-size:14px}
+.reforco .pill{justify-self:end}
+.reforco-mais{font-size:13px;color:var(--fg2);margin:0}
+.reforco .rf-info{font-size:13px;color:var(--fg2);grid-column:1/-1}
+.mapa-wrap{position:relative;overflow-x:auto;max-width:100%;border:2px solid var(--line);border-radius:12px;overscroll-behavior-x:contain}
+table.mapa-calor{width:auto;min-width:100%;border-collapse:separate;border-spacing:3px;font-size:13px}
+table.mapa-calor th,table.mapa-calor td{padding:0;border:0;background:var(--surface);white-space:nowrap}
+table.mapa-calor thead th{font-size:12px;font-weight:700;color:var(--fg2);text-align:center;padding:6px 2px;min-width:54px}
+table.mapa-calor thead th abbr{text-decoration:none;cursor:help}
+table.mapa-calor .hm-nome{position:sticky;left:0;z-index:2;text-align:left;padding:0 10px 0 8px;min-width:150px;max-width:200px;box-shadow:2px 0 0 var(--line)}
+table.mapa-calor thead .hm-nome{z-index:3;font-size:12px}
+table.mapa-calor .hm-nome .cellbtn{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;padding:4px 2px;font-weight:600}
+.hm-c{display:flex;align-items:center;justify-content:center;height:34px;min-width:54px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.hm-c.vai_bem{background:var(--green-l);color:var(--green-d)}
+.hm-c.andamento{background:var(--gold-l);color:var(--gold-d)}
+.hm-c.atencao{background:var(--red-l);color:var(--red-d)}
+.hm-c.poucos_dados{background:var(--surface2);color:var(--muted);font-weight:500;font-size:12px}
+.hm-c.vazio{background:none;color:var(--muted);font-weight:400}
+.hm-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--fg2);align-items:center}
+.hm-leg span{display:inline-flex;align-items:center;gap:6px}
+.hm-leg i{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:20px;border-radius:6px;font-style:normal;font-weight:700;font-size:11px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
 .kv>span{color:var(--fg2)}
 .kv b{font-family:var(--f-display)}
@@ -745,6 +794,9 @@ const I = {
   desce: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   ajuda: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>',
   seta: '<svg class="seta" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg>',
+  tsobe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>',
+  tcai: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10"/><path d="M17 8v9H8"/></svg>',
+  test: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg>',
   predio: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3v19M12 21h8V9l-8-3"/><path d="M7 9h.01M7 13h.01M7 17h.01M16 13h.01M16 17h.01"/></svg>',
   google: '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10c.8-2.3 3-4 5.6-4z"/></svg>'
 };
@@ -1828,6 +1880,7 @@ function modalRelatorioHtml() {
       <div class="tile"><span class="lbl">No app</span><span class="val num">${al.xp}<span style="font-size:14px;color:var(--muted)"> XP</span></span><span class="hint">ofensiva de ${al.ofensiva} dia${al.ofensiva === 1 ? '' : 's'}</span></div>
     </div>
     ${notas.length > 1 ? `<div class="card-b" style="padding:0"><div style="display:flex;align-items:flex-end;gap:4px;height:64px;padding:0 4px">${notas.map((n, i) => `<span title="${esc(feitas[i].a.titulo)}: ${fmt(n)}" style="flex:1;max-width:28px;height:${Math.max(4, n * 6)}px;border-radius:4px 4px 0 0;background:${cor(n)}"></span>`).join('')}</div><div style="font-size:11px;color:var(--muted);padding:2px 4px">Notas na ordem das atividades (passe o mouse para ver o título)</div></div>` : ''}
+    ${Array.isArray(R.desemp) ? desempMateriasHtml(R.desemp) : ''}
     <div class="tbl-wrap"><table><thead><tr><th>Atividade</th><th>Prazo</th><th>Nota</th><th>Acertos</th><th></th></tr></thead><tbody>
       ${linhas.map(({a, e}) => `<tr><td><b>${esc(a.titulo)}</b><br><span style="font-size:12px;color:var(--muted)">${a.materia_id ? esc((materiaPorId(a.materia_id) || {}).nome || a.materia_id) : 'Várias'}</span></td><td style="font-size:12px;white-space:nowrap">${a.prazo ? fmtData(a.prazo) : '—'}</td><td class="num" style="font-weight:700;color:${e ? cor(+e.nota) : 'var(--muted)'}">${e ? String(e.nota).replace('.', ',') : statusReal(a) === 'encerrada' ? '<span class="pill off">não fez</span>' : '<span class="pill draft">pendente</span>'}</td><td class="num">${e ? `${e.acertos} / ${e.total}` : '—'}</td><td>${e ? `<button class="btn btn-ghost btn-sm" data-a="rel-respostas:${a.id}:${al.user_id}">${I.eye}Respostas</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">A turma ainda não tem atividades.</td></tr>'}
     </tbody></table></div>
@@ -1946,6 +1999,7 @@ function viewTurma() {
         <div class="list">${profs.map(p => `<div class="item"><span style="flex:1;min-width:0"><b>${esc(nomeDe(p.user_id))}</b><br><span style="font-size:12px;color:var(--muted)">${esc((T.pessoas[p.user_id] || {}).email || '')} · ${esc(matsProf(p))}</span></span>${p.user_id === sessao.user.id ? '<span style="font-size:12px;color:var(--muted)">você</span>' : `<button class="btn btn-ghost btn-sm" data-a="remover-prof:${t.id}:${p.user_id}" aria-label="Remover professor">${I.trash}</button>`}</div>`).join('') || '<div class="empty">Sem professores.</div>'}</div>
         <div class="card-b" style="padding-top:0;font-size:12px;color:var(--muted)">Cada professor pode ser responsável por uma matéria; as atividades dele ficam com essa matéria por padrão.</div></div>
     </div>
+    ${desempTurmaHtml(t)}
     ${(() => { const DL = V.dinamicas && V.dinamicas.turma === t.id ? V.dinamicas : null;
       return `<div class="card"><div class="card-h"><h2>Dinâmicas ao vivo</h2><span class="right"><button class="btn btn-primary btn-sm" data-a="nova-din:${t.id}">${I.plus}Nova dinâmica</button></span></div>
       ${!DL || (!DL.lista && !DL.erro) ? '<div class="empty">Carregando…</div>' : DL.erro ? `<div class="warnbox">${I.warn}<span>${esc(DL.erro)}${/não existe|does not exist/i.test(DL.erro) ? ' Rode a migration 0032 no SQL Editor.' : ''}</span></div>` : DL.lista.length ? `<div class="list">${DL.lista.map(dn => `<div class="item"><span style="flex:1;min-width:0"><b>${esc(dn.titulo)}</b><br><span style="font-size:12px;color:var(--muted)">${fmtData(dn.criada_em)} · ${dn.modo === 'grupos' ? 'em grupos' : 'cada um por si'} · ${dn.origem === 'manual' ? 'pontos marcados em sala' : 'questões no app'}</span></span><span class="pill ${DIN_STATUS[dn.status][1]}">${DIN_STATUS[dn.status][0]}</span><button class="btn btn-outline btn-sm" data-a="din-abrir:${dn.id}">${dn.status === 'fim' ? 'Placar' : 'Abrir'}</button><button class="btn btn-ghost btn-sm" data-a="din-excluir:${dn.id}" aria-label="Excluir dinâmica">${I.trash}</button></div>`).join('')}</div>` : '<div class="empty">Quiz ao vivo com a turma: grupos sorteados, cronômetro e placar automático. Crie a primeira!</div>'}
@@ -2357,6 +2411,105 @@ function relTurmaHtml(id) {
     ${L.map(a => { const p2 = pct(a); return `<tr class="rowbtn" data-a="rel-aluno:${a.user_id}"><td><button class="cellbtn" data-a="rel-aluno:${a.user_id}">${esc(a.nome)}</button><br><span style="font-size:12px;color:var(--muted)">${esc(a.email || '')}</span></td><td class="num" style="text-align:right">${a.xp}</td><td class="num" style="text-align:right;color:${a.xp7 ? 'inherit' : 'var(--muted)'}">${a.xp7}</td><td class="num" style="text-align:right">${a.licoes}</td><td class="num" style="text-align:right">${a.minutos7}</td><td class="num" style="text-align:right">${a.ofensiva}</td><td style="font-size:12px;white-space:nowrap;color:${a.ultimo ? 'inherit' : 'var(--red-d)'}">${a.ultimo ? fmtDia(a.ultimo) : 'nunca estudou'}</td><td class="num" style="text-align:right">${a.entregues}</td><td class="num" style="text-align:right;color:${a.pendentes ? 'var(--red-d)' : 'var(--muted)'}">${a.pendentes}</td><td class="num" style="text-align:right;font-weight:700;color:${relCorNota(a.media)}">${relNota(a.media)}</td><td class="num" style="text-align:right">${p2 == null ? '—' : p2 + '%'}</td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">A turma ainda não tem alunos.</td></tr>'}
   </tbody></table></div><div class="card-b" style="padding-top:0;font-size:12px;color:var(--muted)">Clique num aluno para ver o raio-x: evolução de 14 dias, progresso por matéria e todas as atividades. Entregas, pendências e média valem para esta turma; XP, lições, ofensiva e acertos valem para tudo que o aluno faz no app.</div></div>`;
 }
+/* Desempenho por matéria (migration 0066): acerto na primeira resposta a cada questão, janela de 90 dias.
+   Sem a migration, ou sem permissão, as funções falham e os blocos simplesmente não aparecem. */
+const DESEMP_PADRAO = {minRespostas: 15, limiarBom: 0.8, limiarAtencao: 0.6, janelaDias: 90};
+const DESEMP_ROT = {vai_bem: ['Vai bem', 'pub'], andamento: ['Em andamento', 'draft'], atencao: ['Precisa de atenção', 'block'], poucos_dados: ['Poucos dados', 'off']};
+const pctDe = t => t == null ? '—' : Math.round(t * 100) + '%';
+const juntaNomes = l => l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+function resumoDesempenho(lista, cfg) {
+  if (!lista.length) return `Sem respostas nos últimos ${cfg.janelaDias} dias.`;
+  const nomes = e => lista.filter(m => m.estado === e).map(m => '<b>' + esc(m.nome) + '</b>');
+  const bem = nomes('vai_bem'), at = nomes('atencao'), and = nomes('andamento'), f = [];
+  if (bem.length) f.push(`Vai bem em ${juntaNomes(bem)}.`);
+  if (at.length) f.push(`Precisa de orientação em ${juntaNomes(at)}.`);
+  if (and.length) f.push(`${bem.length || at.length ? 'Está' : 'Por enquanto, está'} entre ${pctDe(cfg.limiarAtencao)} e ${Math.round(cfg.limiarBom * 100) - 1}% de acerto em ${juntaNomes(and)}.`);
+  if (!f.length) f.push(`Ainda há poucas respostas para avaliar: cada matéria precisa de pelo menos ${cfg.minRespostas} respostas nos últimos ${cfg.janelaDias} dias.`);
+  return f.join(' ');
+}
+function tendenciaHtml(m) {
+  if (!m.tendencia) return '';
+  const [cls, ic, txt] = {subindo: ['sobe', I.tsobe, 'subindo'], caindo: ['cai', I.tcai, 'caindo'], estavel: ['est', I.test, 'estável']}[m.tendencia] || [];
+  if (!cls) return '';
+  return `<span class="dm-tend ${cls}" title="${pctDe(m.taxa_recente)} de acerto nos últimos 30 dias, contra ${pctDe(m.taxa_anterior)} antes">${ic}${txt}</span>`;
+}
+function desempMateriasHtml(lista) {
+  const cfg = DESEMP_PADRAO;
+  const ord = [...lista.filter(m => m.estado !== 'poucos_dados'), ...lista.filter(m => m.estado === 'poucos_dados')];
+  const linha = m => {
+    const pd = m.estado === 'poucos_dados', falta = Math.max(0, cfg.minRespostas - (m.n || 0)), [rot, cls] = DESEMP_ROT[m.estado] || DESEMP_ROT.poucos_dados;
+    return `<div class="dm${pd ? ' fraco' : ''}">
+      <span class="dm-nome"><span class="dm-dot" style="background:${esc(m.cor || 'var(--primary)')}" aria-hidden="true"></span><span title="${esc(m.nome)}">${esc(m.nome)}</span></span>
+      <span class="bar" aria-hidden="true"><i style="width:${Math.round((m.taxa || 0) * 100)}%;background:${esc(m.cor || 'var(--act)')}"></i><u style="left:${cfg.limiarAtencao * 100}%"></u><u style="left:${cfg.limiarBom * 100}%"></u></span>
+      <b class="num dm-pct">${pctDe(m.taxa)}<span class="vh"> de acerto</span></b>
+      <span class="dm-meta"><span>${m.n} resposta${m.n === 1 ? '' : 's'}${pd ? ` · falta${falta === 1 ? '' : 'm'} ${falta} para avaliar` : ''}</span>${tendenciaHtml(m)}</span>
+      <span class="pill ${cls} dm-selo">${rot}</span></div>`;
+  };
+  return `<div class="card-b" style="padding:0;display:flex;flex-direction:column;gap:8px"><b style="font-size:13px">Desempenho por matéria</b>
+    <p class="dm-resumo">${resumoDesempenho(lista, cfg)}</p>
+    ${ord.length ? `<div class="dm-lista">${ord.map(linha).join('')}</div>` : ''}
+    <span class="dm-nota">Acerto na primeira resposta a cada questão, nos últimos ${cfg.janelaDias} dias. Vai bem: ${pctDe(cfg.limiarBom)} ou mais. Precisa de atenção: abaixo de ${pctDe(cfg.limiarAtencao)}. As marcas na barra ficam em ${pctDe(cfg.limiarAtencao)} e ${pctDe(cfg.limiarBom)}. Com menos de ${cfg.minRespostas} respostas a matéria fica em poucos dados. A seta compara os últimos 30 dias com os 60 anteriores.</span></div>`;
+}
+async function carregarDesempRelatorio(uid) { // relatório do aluno aberto pela lista da turma; sem a 0066 o bloco só não aparece
+  const {data, error} = await sb.rpc('desempenho_materias', {p_user: uid});
+  if (!V.relatorio || V.relatorio.uid !== uid || error) return;
+  V.relatorio.desemp = data || [];
+  render();
+}
+async function carregarDesempTurma(tid) {
+  V.desempTurma = {turma: tid, data: null};
+  const {data, error} = await sb.rpc('desempenho_turma', {p_turma: tid}); // migration 0066; sem ela o cartão só não aparece
+  if (!V.desempTurma || V.desempTurma.turma !== tid || error || !data) return;
+  V.desempTurma.data = data;
+  render();
+}
+function desempTurmaHtml(t) {
+  const DT = V.desempTurma; if (!DT || DT.turma !== t.id || !DT.data) return '';
+  const d = DT.data, cfg = Object.assign({}, DESEMP_PADRAO, d.regras || {}), mats = d.materias || [], alunos = d.alunos || [];
+  const comDados = mats.filter(m => m.alunos_com_dados > 0);
+  const reforco = mats.filter(m => m.alunos_atencao > 0 || (m.taxa != null && m.n >= cfg.minRespostas && m.taxa < cfg.limiarAtencao))
+    .sort((a, b) => b.alunos_atencao - a.alunos_atencao || a.taxa - b.taxa);
+  const bem = comDados.filter(m => m.taxa >= cfg.limiarBom && !reforco.includes(m));
+  const dot = m => `<span class="dm-dot" style="background:${esc(m.cor || 'var(--primary)')}" aria-hidden="true"></span>`;
+  const RMAX = 5, rMais = reforco.slice(RMAX);
+  let parte1;
+  if (!comDados.length) parte1 = `<div class="empty" style="padding:12px 0;text-align:left">Ainda há poucas respostas para avaliar a turma. Cada aluno precisa de pelo menos ${cfg.minRespostas} respostas numa matéria, nos últimos ${cfg.janelaDias} dias, para entrar nesta leitura.</div>`;
+  else parte1 = (reforco.length ? `<div class="reforco">${reforco.slice(0, RMAX).map(m => `<div><span class="dm-nome">${dot(m)}<span>${esc(m.nome)}</span></span>${m.alunos_atencao ? `<span class="pill block">${m.alunos_atencao} aluno${m.alunos_atencao === 1 ? '' : 's'} em atenção</span>` : '<span class="pill draft">acerto baixo</span>'}
+      <span class="rf-info">${m.alunos_com_dados ? `${m.alunos_atencao} de ${m.alunos_com_dados} aluno${m.alunos_com_dados === 1 ? '' : 's'} com dados abaixo de ${pctDe(cfg.limiarAtencao)}` : 'Nenhum aluno ainda com respostas suficientes'} · acerto da turma ${pctDe(m.taxa)} em ${m.n} resposta${m.n === 1 ? '' : 's'}</span></div>`).join('')}</div>${rMais.length ? `<p class="reforco-mais">Também pedem atenção: ${juntaNomes(rMais.map(m => esc(m.nome) + ' (' + (m.alunos_atencao ? m.alunos_atencao + ' aluno' + (m.alunos_atencao === 1 ? '' : 's') : 'acerto da turma ' + pctDe(m.taxa)) + ')'))}.</p>` : ''}`
+    : `<p class="dm-resumo">Nenhuma matéria pede reforço agora: nenhum aluno com dados está abaixo de ${pctDe(cfg.limiarAtencao)} de acerto.</p>`)
+    + (bem.length ? `<p class="dm-resumo" style="font-size:14px;color:var(--fg2)">Vai bem em ${juntaNomes(bem.map(m => '<b>' + esc(m.nome) + '</b>'))}: acerto da turma de ${pctDe(cfg.limiarBom)} ou mais.</p>` : '');
+  let parte2 = '';
+  if (comDados.length) {
+    const linhas = alunos.filter(a => comDados.some(m => (a.materias || {})[m.id])), semResp = alunos.length - linhas.length;
+    const cel = (a, m) => {
+      const c = (a.materias || {})[m.id];
+      if (!c) return `<td><span class="hm-c vazio" title="${esc(a.nome)} · ${esc(m.nome)}: sem respostas">—<span class="vh">sem respostas</span></span></td>`;
+      const rot = (DESEMP_ROT[c.estado] || DESEMP_ROT.poucos_dados)[0];
+      if (c.estado === 'poucos_dados') return `<td><span class="hm-c poucos_dados" title="${esc(a.nome)} · ${esc(m.nome)}: só ${c.n} resposta${c.n === 1 ? '' : 's'}, poucos dados para avaliar">—<span class="vh">poucos dados, ${c.n} respostas</span></span></td>`;
+      return `<td><span class="hm-c ${esc(c.estado)}" title="${esc(a.nome)} · ${esc(m.nome)}: ${pctDe(c.taxa)} de acerto em ${c.n} resposta${c.n === 1 ? '' : 's'} (${rot.toLowerCase()})">${pctDe(c.taxa)}<span class="vh">, ${rot.toLowerCase()}, ${c.n} respostas</span></span></td>`;
+    };
+    parte2 = `<h3 style="margin-top:6px">Mapa da turma</h3>
+      <div class="mapa-wrap" tabindex="0" role="region" aria-label="Mapa de acerto: alunos nas linhas, matérias nas colunas">
+        <table class="mapa-calor"><caption class="vh">Acerto de cada aluno por matéria nos últimos ${cfg.janelaDias} dias</caption>
+          <thead><tr><th class="hm-nome" scope="col">Aluno</th>${comDados.map(m => `<th scope="col" title="${esc(m.nome)}"><abbr title="${esc(m.nome)}">${esc(m.sigla || m.nome.slice(0, 2))}</abbr><span class="vh"> ${esc(m.nome)}</span></th>`).join('')}</tr></thead>
+          <tbody>${linhas.map(a => `<tr><th class="hm-nome" scope="row"><button class="cellbtn" data-a="raiox:${esc(a.user_id)}" title="Abrir o raio-x de ${esc(a.nome)}">${esc(a.nome)}</button></th>${comDados.map(m => cel(a, m)).join('')}</tr>`).join('')}</tbody>
+        </table></div>
+      <div class="hm-leg">
+        <span><i class="hm-c vai_bem">${pctDe(cfg.limiarBom)}+</i>vai bem</span>
+        <span><i class="hm-c andamento">${Math.round(cfg.limiarAtencao * 100)}–${Math.round(cfg.limiarBom * 100) - 1}</i>em andamento</span>
+        <span><i class="hm-c atencao">&lt;${pctDe(cfg.limiarAtencao)}</i>precisa de atenção</span>
+        <span><i class="hm-c poucos_dados">—</i>menos de ${cfg.minRespostas} respostas</span>
+        <span><i class="hm-c vazio">—</i>sem respostas</span>
+      </div>
+      <span class="dm-nota">Clique no nome para abrir o raio-x do aluno. Acerto na primeira resposta a cada questão, nos últimos ${cfg.janelaDias} dias.${semResp ? ` ${semResp} aluno${semResp === 1 ? '' : 's'} ainda sem respostas nessas matérias não aparece${semResp === 1 ? '' : 'm'} no mapa.` : ''}</span>`;
+  }
+  return `<div class="card"><div class="card-h"><h2>Desempenho da turma</h2><span class="right" style="font-size:12px;color:var(--muted)">últimos ${cfg.janelaDias} dias</span></div>
+    <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+      <h3>Onde a turma precisa de reforço</h3>
+      ${parte1}
+      ${parte2}
+    </div></div>`;
+}
 /* Raio-x de um aluno (relatorio_aluno): série de 14 dias, matérias e atividades */
 function modalRelAlunoHtml() {
   const R = V.rel.det; if (!R) return '';
@@ -2377,6 +2530,7 @@ function modalRelAlunoHtml() {
       <div class="tile"><span class="lbl">Acertos · 30d</span><span class="val num">${pctAc == null ? '—' : pctAc + '%'}</span><span class="hint">${r.acertos30} de ${nAc} questões</span></div>
     </div>
     <div class="card-b" style="padding:0"><div style="display:flex;align-items:flex-end;gap:3px;height:64px;padding:0 2px">${d.dias.map(x => `<span title="${fmtDia(x.dia)}: ${x.xp} XP · ${x.minutos} min · ${x.licoes} liç${x.licoes === 1 ? 'ão' : 'ões'}" style="flex:1;height:${Math.max(3, Math.round(x.xp / maxXp * 60))}px;border-radius:3px 3px 0 0;background:${x.xp ? 'var(--primary)' : 'var(--line)'}"></span>`).join('')}</div><div style="font-size:11px;color:var(--muted);padding:2px 4px">XP por dia nos últimos 14 dias (passe o mouse para ver os detalhes)</div></div>
+    ${Array.isArray(R.desemp) ? desempMateriasHtml(R.desemp) : ''}
     <div class="card-b" style="padding:0;display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">Progresso por matéria</b>
       ${mats.map(m2 => `<div class="barrow"><span>${esc(m2.nome)}</span><span class="bar"><i style="width:${Math.round(m2.feitas / Math.max(1, m2.total) * 100)}%;background:${esc(m2.cor || 'var(--primary)')}"></i></span><b class="num">${m2.feitas}/${m2.total}</b></div>`).join('') || '<span style="color:var(--muted);font-size:13px">Ainda não concluiu nenhuma lição.</span>'}
     </div>
@@ -2414,15 +2568,17 @@ async function carregarRelAlunos(id, forcar) {
   render();
 }
 async function carregarRelAluno(uid) {
-  const [r, h, rc] = await Promise.all([
+  const [r, h, rc, dm] = await Promise.all([
     sb.rpc('relatorio_aluno', {p_user: uid}),
     sb.rpc('dominio_habilidades', {p_user: uid}),  // migration 0048; sem ela o bloco só não aparece
-    sb.rpc('recomendacoes', {p_user: uid})         // migration 0049; idem
+    sb.rpc('recomendacoes', {p_user: uid}),        // migration 0049; idem
+    sb.rpc('desempenho_materias', {p_user: uid})   // migration 0066; idem
   ]);
   if (!V.rel.det || V.rel.det.uid !== uid) return;
   if (r.error) V.rel.det.erro = traduzErro(r.error.message); else V.rel.det.data = r.data;
   V.rel.det.dom = h.error ? null : (h.data || []).filter(x => x.estado !== 'sem_evidencia');
   V.rel.det.rec = rc.error ? null : (rc.data || []);
+  V.rel.det.desemp = dm.error ? null : (dm.data || []);
   render();
 }
 function relUsoHtml() {
@@ -2576,6 +2732,7 @@ let ultimaViewRender = null;
 /* No celular as tabelas viram cartões (CSS .empilha): cada célula recebe o rótulo da coluna e a primeira com conteúdo vira o título do cartão */
 function rotularTabelas(raiz) {
   raiz.querySelectorAll('.tbl-wrap table').forEach(tb => {
+    if (tb.classList.contains('mapa-calor')) return; // o mapa de calor rola na horizontal; nunca vira cartões
     const rotulos = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim());
     if (!rotulos.length) return;
     tb.classList.add('empilha');
@@ -2772,7 +2929,7 @@ async function carregarResultados(aid) {
   render();
 }
 /* Toda ação do painel é registrada; estas já têm um registro mais descritivo em seu próprio código */
-const ACOES_COM_REGISTRO_PROPRIO = new Set(['view', 'menu', 'sair', 'abrir-turma', 'resultados', 'copiar-notas', 'copiar-json', 'buscar-alunos', 'bloq', 'novo-aluno', 'dar', 'dar-lote', 'ver-respostas', 'relatorio', 'csv-notas', 'csv-turma', 'csv-alunos', 'csv-aud', 'csv-erradas', 'nota-manual', 'nota-restaurar', 'recorrigir', 'seg-coord', 'excluir-conta', 'abrir-escola', 'escola-aba', 'esc-abrir', 'csv-esc-alunos', 'rel-turma', 'rel-aluno', 'csv-rel-turmas', 'csv-rel-alunos', 'nova-din', 'din-abrir', 'din-voltar', 'din-cmd', 'din-sortn', 'din-sortear', 'din-sortear-ui', 'din-mover', 'din-salvar-grupos', 'din-ponto', 'csv-din', 'din-criar-com-questoes', 'din-telao', 'din-telao-sair', 'editar-conta']);
+const ACOES_COM_REGISTRO_PROPRIO = new Set(['view', 'menu', 'sair', 'abrir-turma', 'resultados', 'copiar-notas', 'copiar-json', 'buscar-alunos', 'bloq', 'novo-aluno', 'dar', 'dar-lote', 'ver-respostas', 'relatorio', 'csv-notas', 'csv-turma', 'csv-alunos', 'csv-aud', 'csv-erradas', 'nota-manual', 'nota-restaurar', 'recorrigir', 'seg-coord', 'excluir-conta', 'abrir-escola', 'escola-aba', 'esc-abrir', 'csv-esc-alunos', 'rel-turma', 'rel-aluno', 'raiox', 'csv-rel-turmas', 'csv-rel-alunos', 'nova-din', 'din-abrir', 'din-voltar', 'din-cmd', 'din-sortn', 'din-sortear', 'din-sortear-ui', 'din-mover', 'din-salvar-grupos', 'din-ponto', 'csv-din', 'din-criar-com-questoes', 'din-telao', 'din-telao-sair', 'editar-conta']);
 async function act(a, el) {
   const [k, x, y, z] = a.split(':');
   if (!ACOES_COM_REGISTRO_PROPRIO.has(k)) auditar('clique', 'painel', a, 'Ação no painel: ' + k + (x ? ' · ' + [x, y, z].filter(v => v != null).join(':') : ''), {tela: V.view});
@@ -2786,6 +2943,7 @@ async function act(a, el) {
     case 'rel-voltar': V.rel.f.turma = ''; return render();
     case 'rel-aluno': { const C2 = V.rel.alunosPor[V.rel.f.turma]; const al2 = C2 && C2.data && (C2.data.alunos || []).find(a2 => a2.user_id === x); V.rel.det = {uid: x, nome: al2 ? al2.nome : '', data: null, erro: null}; auditar('relatorio', 'alunos', x, 'Viu o raio-x de ' + (al2 ? al2.nome : x)); carregarRelAluno(x); return render(); }
     case 'rel-det-fechar': V.rel.det = null; return render();
+    case 'raiox': { const al3 = ((V.desempTurma && V.desempTurma.data && V.desempTurma.data.alunos) || []).find(a3 => a3.user_id === x); V.rel.det = {uid: x, nome: al3 ? al3.nome : '', data: null, erro: null}; auditar('relatorio', 'alunos', x, 'Viu o raio-x de ' + (al3 ? al3.nome : x), {turma: V.turma}); carregarRelAluno(x); return render(); }
     case 'csv-rel-turmas': { const L2 = relTurmasFiltradas(); if (!L2.length) return; auditar('copia', 'turmas', null, 'Baixou o CSV do relatório de turmas', {turmas: L2.length}); return baixarCsv('relatorio-turmas.csv', ['Turma', 'Escola', 'Segmento', 'Alunos', 'Ativos 7d', 'Estudos 7d', 'XP 7d', 'Minutos 7d', 'Atividades abertas', 'Entregas 30d', 'Média 30d', 'Dinâmicas 30d'], L2.map(t2 => [t2.nome, t2.escola || '', t2.segmento || '', t2.alunos, t2.ativos7, t2.estudos7, t2.xp7, t2.minutos7, t2.abertas, t2.entregas30, t2.notas30_n ? String(relMedia(+t2.notas30_soma, t2.notas30_n)).replace('.', ',') : '', t2.dinamicas30])); }
     case 'csv-rel-alunos': { const C2 = V.rel.alunosPor[V.rel.f.turma]; const d2 = C2 && C2.data; const L2 = (d2 && d2.alunos) || []; if (!L2.length) return; const nomeT = (d2.turma && d2.turma.nome) || 'turma'; auditar('copia', 'turmas', V.rel.f.turma, 'Baixou o CSV do relatório da turma', {alunos: L2.length}); return baixarCsv(`relatorio-${slug(nomeT)}.csv`, ['Aluno', 'E-mail', 'XP', 'XP 7d', 'Lições', 'Minutos 7d', 'Ofensiva (dias)', 'Último estudo', 'Entregas', 'Pendentes', 'Média', 'Acertos 30d'], L2.map(a2 => { const n2 = a2.acertos30 + a2.erros30; return [a2.nome, a2.email || '', a2.xp, a2.xp7, a2.licoes, a2.minutos7, a2.ofensiva, a2.ultimo ? fmtData(a2.ultimo) : '', a2.entregues, a2.pendentes, a2.media == null ? '' : String(a2.media).replace('.', ','), n2 ? Math.round(a2.acertos30 / n2 * 100) + '%' : '']; })); }
     case 'dash-recarregar': return carregarDashboard();
@@ -2832,7 +2990,7 @@ async function act(a, el) {
       return render();
     }
     case 'fechar-respostas': V.respostas = null; return render();
-    case 'relatorio': { const al = ((V.turmaAlunos && V.turmaAlunos.lista) || []).find(a => a.user_id === x); if (!al) return; V.relatorio = {turma: V.turma, uid: x}; auditar('relatorio', 'alunos', x, 'Viu o relatório de ' + al.nome, {turma: V.turma}); return render(); }
+    case 'relatorio': { const al = ((V.turmaAlunos && V.turmaAlunos.lista) || []).find(a => a.user_id === x); if (!al) return; V.relatorio = {turma: V.turma, uid: x, desemp: null}; auditar('relatorio', 'alunos', x, 'Viu o relatório de ' + al.nome, {turma: V.turma}); carregarDesempRelatorio(x); return render(); }
     case 'fechar-rel': V.relatorio = null; return render();
     case 'rel-respostas': { V.relatorio = null; await act('resultados:' + x); V.respostas = {uid: y}; return render(); }
     case 'papel': { const a = (V.alunos.lista || []).find(t => t.user_id === x); const novo = el.value; if (!a || a.papel === novo) return;
@@ -2898,7 +3056,7 @@ async function act(a, el) {
     ], ok: 'Criar turma', fn: async v => {
       const row = await db(sb.rpc('criar_turma', {p_nome: v.nome.trim(), p_escola: naEscola || v.escola || null, p_materias: v.materias || [], p_segmento: v.segmento || null})); await carregarTurmas(); V.turma = row.id; V.view = 'turma'; V.turmaAlunos = {lista: [], erro: null}; toast(`Turma criada. Código: ${row.codigo}`);
     }}; return render(); }
-    case 'abrir-turma': { const t = turmaPorId(x); V.turma = x; V.view = 'turma'; V.turmaAlunos = null; V.din = null; window.scrollTo(0, 0); render(); auditar('turma', 'turmas', x, 'Abriu a turma ' + (t ? t.nome : x)); carregarDinamicas(x); return carregarAlunosTurma(x); }
+    case 'abrir-turma': { const t = turmaPorId(x); V.turma = x; V.view = 'turma'; V.turmaAlunos = null; V.din = null; window.scrollTo(0, 0); render(); auditar('turma', 'turmas', x, 'Abriu a turma ' + (t ? t.nome : x)); carregarDinamicas(x); carregarDesempTurma(x); return carregarAlunosTurma(x); }
     case 'abrir-escola': { const e = escolaPorId(x); V.view = 'escola'; if (V.escola !== x) { V.escola = x; V.escolaAba = 'segmentos'; V.escolaAlunos = null; V.escolaAberto = {}; } window.scrollTo(0, 0); render(); auditar('escola', 'escolas', x, 'Abriu a escola ' + (e ? e.nome : x)); return; }
     case 'escola-aba': V.escolaAba = x; if (x === 'alunos' && !V.escolaAlunos) carregarAlunosEscola(V.escola); return render();
     case 'esc-abrir': { const k2 = x + ':' + y; V.escolaAberto[k2] = !V.escolaAberto[k2]; return render(); }
@@ -2960,7 +3118,7 @@ async function act(a, el) {
       V.turma = a.turma_id; V.din = {id: r.id, data: null, erro: null, sorteio: null, sorteioN: 4}; V.view = 'dinamica'; window.scrollTo(0, 0); render(); return atualizarDinamica();
     }
     case 'din-abrir': V.din = {id: x, data: null, erro: null, sorteio: null, sorteioN: 4}; V.view = 'dinamica'; window.scrollTo(0, 0); render(); return atualizarDinamica();
-    case 'din-voltar': { const tid = (V.din && V.din.data && V.din.data.turma_id) || V.turma; V.din = null; if (tid && turmaPorId(tid)) { V.turma = tid; V.view = 'turma'; render(); carregarDinamicas(tid); if (!V.turmaAlunos) carregarAlunosTurma(tid); } else { V.view = 'turmas'; render(); } return; }
+    case 'din-voltar': { const tid = (V.din && V.din.data && V.din.data.turma_id) || V.turma; V.din = null; if (tid && turmaPorId(tid)) { V.turma = tid; V.view = 'turma'; render(); carregarDinamicas(tid); if (!V.turmaAlunos) carregarAlunosTurma(tid); if (!V.desempTurma || V.desempTurma.turma !== tid) carregarDesempTurma(tid); } else { V.view = 'turmas'; render(); } return; }
     case 'din-cmd': {
       if (!V.din || V.din.cmdRodando) return;
       if (x === 'encerrar') return confirmar('Encerrar a dinâmica?', 'O placar de agora vira o resultado final para todo mundo.', async () => { await db(sb.rpc('comando_dinamica', {p_dinamica: V.din.id, p_acao: 'encerrar'})); return atualizarDinamica(); }, 'Encerrar');
@@ -3225,6 +3383,7 @@ document.addEventListener('keydown', ev => {
   if (V.modal || V.confirmar || V.modalPrev || V.respostas) { V.modal = null; V.confirmar = null; V.modalPrev = null; V.respostas = null; return render(); }
   if (V.rascunho || V.licaoAtribuir) { V.rascunho = null; V.licaoAtribuir = null; return render(); }
   if (V.ativ) { V.ativ = null; return render(); }
+  if (V.rel.det || V.relatorio) { V.rel.det = null; V.relatorio = null; return render(); }
   if (V.menu) { V.menu = false; return render(); }
 });
 
