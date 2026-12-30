@@ -316,6 +316,27 @@ button.card:active{transform:scale(.985)}
 @keyframes foco{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
 .mapacard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#2E6BB0,#1B4F8F);color:#fff;text-align:left;width:100%;box-shadow:0 6px 18px rgba(27,79,143,.35)}
 .mapacard .mini{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Seu desempenho (Perfil) */
+.dp{padding:16px;display:flex;flex-direction:column;gap:14px}
+.dp-cab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dp-ver{height:auto;font-size:14px;font-weight:700;color:var(--primary)}
+.dp-t{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink2)}
+.dp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.dp-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--borda);background:#fff;font-size:14px;font-weight:600;color:var(--navy)}
+.dp-chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.dp-chip b{font-family:var(--f-pixel);font-size:10px;color:var(--green-dd);font-weight:400}
+.dp-lin{display:flex;align-items:center;gap:12px;padding:8px 0}
+.dp-lin+.dp-lin{border-top:2px solid var(--borda)}
+.dp-ponto{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.dp-nota{margin:0;font-size:13px;color:var(--ink2)}
+.dp-vazio{display:flex;align-items:center;gap:12px}
+.dp-row{align-items:center}
+.dp-barra{display:block;height:6px;border-radius:3px;background:var(--lav);overflow:hidden;margin:6px 0 4px;max-width:260px}
+.dp-barra i{display:block;height:100%;border-radius:3px}
+.dp-apagado .t15,.dp-apagado .dp-barra{opacity:.6}
+.dp-tend{display:inline-flex;align-items:center;gap:3px;font-weight:700;vertical-align:middle}
+.dp-tend.subindo{color:var(--green-dd)}.dp-tend.caindo{color:var(--red-d)}
+@media (hover:hover) and (pointer:fine){.dp-chip:hover{border-color:var(--c);background:#FAFBFF}}
 /* Movimento do app (impeccable animate): a trilha chega em cascata ao abrir a aba, os blocos da coluna
    de resumo entram um a um e as barras de progresso enchem a partir do zero. Tudo curto (≤ 0,9 s no
    total), com desaceleração exponencial, e só na entrada da aba: redesenhos depois disso não repetem. */
@@ -3288,6 +3309,58 @@ function screenDominio() {
     <p style="margin:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5">Calculado pelas suas últimas respostas em cada habilidade. "Dominada" pede acerto alto em pelo menos 3 tentativas; sem praticar por algumas semanas, vira "Revisar".${sem > 0 ? ` Outras ${sem} habilidades ainda não têm respostas suas.` : ''}</p>`}
   </div></div>`;
 }
+/* ---------- Desempenho por matéria (rpc desempenho_materias, migration 0066) ----------
+   Leitura simples do quanto o aluno acerta em cada matéria: só a primeira resposta a cada questão,
+   nos últimos 90 dias. Vai bem ≥ 80%, vale reforçar < 60%, menos de 15 respostas = ainda sem leitura.
+   Carregado ao abrir o Perfil (no máximo uma vez por minuto) e na tela "Seu desempenho". */
+async function carregarDesempenho(forcar) {
+  const D = V.desemp;
+  if (!forcar && D && (D.carregando || (D.em && Date.now() - D.em < 60000))) return;
+  V.desemp = {...(D || {}), carregando: !(D && D.lista)};
+  if (!V.desemp.lista) render();
+  const {data, error} = await sb.rpc('desempenho_materias');
+  V.desemp = error ? (/schema cache|PGRST202|does not exist/i.test(error.message || '') ? {sem: true} : {erro: traduz(error.message), em: Date.now()}) : {lista: data || [], em: Date.now()};
+  if (V.screen === 'perfil' || V.screen === 'desempenho') render();
+}
+const pctTxt = t => t == null ? '—' : Math.round(t * 100) + '%';
+const tendTxt = t => t === 'subindo' ? 'melhorando' : t === 'caindo' ? 'caindo' : t === 'estavel' ? 'estável' : '';
+const icTend = t => t === 'subindo' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7M14 8h6v6"/></svg>' : t === 'caindo' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 4-4 6 7M14 16h6v-6"/></svg>' : '';
+function blocoDesempenho() {
+  const D = V.desemp;
+  if (!D || D.sem) return '';
+  const cab = `<header class="dp-cab"><h2 class="h2">Seu desempenho</h2>${D.lista && D.lista.length ? '<button class="btn-ghost dp-ver" data-a="desempenho">Ver tudo</button>' : ''}</header>`;
+  if (D.carregando) return `<section class="card dp" data-key="desemp">${cab}<p class="sub" style="margin:0">Calculando…</p></section>`;
+  if (D.erro) return `<section class="card dp" data-key="desemp">${cab}<p class="sub" style="margin:0">Não deu para calcular agora. ${esc(D.erro)}</p></section>`;
+  const L = D.lista || [], bons = L.filter(m => m.estado === 'vai_bem'), fracas = L.filter(m => m.estado === 'atencao'), meio = L.filter(m => m.estado === 'andamento'), poucas = L.filter(m => m.estado === 'poucos_dados');
+  if (!bons.length && !fracas.length && !meio.length) return `<section class="card dp" data-key="desemp">${cab}
+    <div class="dp-vazio">${mascot(64, '', '', 'pensando')}<p class="sub" style="margin:0">${poucas.length ? `Você já respondeu em ${poucas.length} matéria${poucas.length > 1 ? 's' : ''}. Mais algumas lições e eu te mostro onde você vai bem e o que vale reforçar.` : 'Faça algumas lições e eu te mostro em quais matérias você vai bem e o que vale reforçar.'}</p></div></section>`;
+  const chip = m => `<button class="dp-chip" data-a="subject:${esc(m.materia_id)}" style="--c:${m.cor || 'var(--primary)'}"><i aria-hidden="true"></i>${esc(m.nome)}<b class="num">${pctTxt(m.taxa)}</b></button>`;
+  const linha = m => `<div class="dp-lin"><i class="dp-ponto" style="background:${m.cor || 'var(--primary)'}" aria-hidden="true"></i><div class="grow"><span class="t15">${esc(m.nome)}</span><span class="sub">${pctTxt(m.taxa)} de acerto em ${m.n} respostas${m.tendencia === 'subindo' ? ' · melhorando' : ''}</span></div><button class="chipbtn" data-a="subject:${esc(m.materia_id)}">Praticar</button></div>`;
+  return `<section class="card dp" data-key="desemp">${cab}
+    ${bons.length ? `<div><p class="dp-t">Você vai bem em</p><div class="dp-chips">${bons.slice(0, 4).map(chip).join('')}</div></div>` : ''}
+    ${fracas.length ? `<div><p class="dp-t">Vale reforçar</p>${fracas.slice(0, 3).map(linha).join('')}</div>` : ''}
+    ${!fracas.length && meio.length ? `<div><p class="dp-t">Em andamento</p><div class="dp-chips">${meio.slice(0, 4).map(chip).join('')}</div></div>` : ''}
+    ${poucas.length ? `<p class="dp-nota">Mais algumas respostas em ${poucas.length} matéria${poucas.length > 1 ? 's' : ''} e elas entram aqui também.</p>` : ''}
+  </section>`;
+}
+function screenDesempenho() {
+  const D = V.desemp || {};
+  const L = D.lista || [];
+  const grupos = [['atencao', 'Vale reforçar'], ['andamento', 'Em andamento'], ['vai_bem', 'Você vai bem'], ['poucos_dados', 'Ainda com poucas respostas']];
+  const linha = m => { const falta = Math.max(0, 15 - m.n); return `
+    <div class="row dp-row${m.estado === 'poucos_dados' ? ' dp-apagado' : ''}"><i class="dp-ponto" style="background:${m.cor || 'var(--primary)'}" aria-hidden="true"></i><div class="grow"><span class="t15">${esc(m.nome)}</span>
+      <span class="dp-barra" role="img" aria-label="${pctTxt(m.taxa)} de acerto"><i style="width:${Math.round((m.taxa || 0) * 100)}%;background:${m.cor || 'var(--primary)'}"></i></span>
+      <span class="sub">${pctTxt(m.taxa)} de acerto · ${m.n} resposta${m.n === 1 ? '' : 's'}${m.estado === 'poucos_dados' ? ` · faltam ${falta} para avaliar` : ''}${m.tendencia && m.tendencia !== 'estavel' ? ` · <span class="dp-tend ${m.tendencia}">${icTend(m.tendencia)}${tendTxt(m.tendencia)}</span>` : ''}</span></div>
+      <button class="chipbtn" data-a="subject:${esc(m.materia_id)}" aria-label="Praticar ${esc(m.nome)}">Praticar</button></div>`; };
+  return `<header class="topbar"><button class="iconbtn" data-a="go:perfil" aria-label="Voltar ao perfil">${I.back}</button><h1>Seu desempenho</h1></header>
+  <div class="scroll"><div class="pad">
+    ${D.carregando ? `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 0;color:var(--muted)">${mascot(110, '', 'Rapozinha pensando', 'pensando')}Calculando…</div>`
+      : D.erro ? `<p class="sub" style="text-align:center;padding-top:30px">${esc(D.erro)}</p>`
+      : !L.length ? `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-top:30px">${mascot(110)}<p class="sub" style="max-width:300px">Faça algumas lições e eu te mostro em quais matérias você vai bem e o que vale reforçar.</p></div>`
+      : grupos.map(([k, t]) => { const g = L.filter(m => m.estado === k); return g.length ? `<h2 class="h2">${t}</h2><div class="card">${g.map(linha).join('')}</div>` : ''; }).join('')}
+    <p style="margin:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5">Contamos a primeira resposta a cada questão nos últimos 90 dias. "Vai bem" é 80% de acerto ou mais; abaixo de 60%, vale reforçar. Com menos de 15 respostas numa matéria, ainda não avaliamos.</p>
+  </div></div>`;
+}
 function screenPerfil() {
   const coroas = Object.values(S.progresso).reduce((n, c) => n + c, 0);
   return `<header class="topbar"><h1>Perfil</h1></header>
@@ -3299,6 +3372,7 @@ function screenPerfil() {
       <div class="stat num" style="color:var(--gold-d)">${S.economia.xp.toLocaleString('pt-BR')}<small>XP total</small></div>
       <div class="stat num" style="color:var(--orange-d)">${streak()}<small>ofensiva</small></div>
       <div class="stat num" style="color:var(--primary)">${coroas}<small>coroas</small></div></div>
+    ${blocoDesempenho()}
     <div class="card">
       <div class="row"><span class="tile" style="background:var(--navy);color:var(--teal)">${I.shield(24)}</span><div class="grow"><span class="t15">Findout+</span><span class="sub">${plus() ? 'Ativo até ' + (S.perfil.plusAte ? new Date(S.perfil.plusAte).toLocaleDateString('pt-BR') : '') : 'Corações ilimitados'}</span></div><button class="chipbtn" data-a="sheet:plus">${plus() ? 'Ver' : 'Saber mais'}</button></div>
       <div class="row"><span class="tile" style="background:var(--lav);color:var(--primary)">${I.bolt(24)}</span><div class="grow"><span class="t15">Sons</span><span class="sub">${SND.muted ? 'Desligados' : 'Ligados · no iPhone, tire do modo silencioso; no Android, suba o volume de mídia'}</span></div><button class="chipbtn" data-a="mute">${SND.muted ? 'Ligar' : 'Desligar'}</button></div>
@@ -3318,7 +3392,7 @@ function screenPerfil() {
 /* =====================================================================
    Render e ações
    ===================================================================== */
-const SCREENS = {tour: screenTour, jornada: screenJornada, materias: screenMaterias, secoes: screenSecoes, licao: screenLicao, fim: screenFim, ofensiva: screenOfensiva, missoes: screenMissoes, ligas: screenLigas, loja: screenLoja, praticar: screenPraticar, turma: screenTurma, perfil: screenPerfil, mapa: screenMapa, dinamica: screenDinamica, duelo: screenDuelo, dominio: screenDominio};
+const SCREENS = {tour: screenTour, jornada: screenJornada, materias: screenMaterias, secoes: screenSecoes, licao: screenLicao, fim: screenFim, ofensiva: screenOfensiva, missoes: screenMissoes, ligas: screenLigas, loja: screenLoja, praticar: screenPraticar, turma: screenTurma, perfil: screenPerfil, mapa: screenMapa, dinamica: screenDinamica, duelo: screenDuelo, dominio: screenDominio, desempenho: screenDesempenho};
 let lastScreen = null;
 const TABS = new Set(['jornada', 'praticar', 'turma', 'missoes', 'ligas', 'perfil']);
 /* ---------- histórico ----------
@@ -3376,6 +3450,7 @@ function render(reset) {
   if (V.screen === 'jornada' && V.scrollTo) { V.scrollTo = false; const n = document.getElementById('cur-node'); if (n && sc2) sc2.scrollTop = Math.max(0, n.offsetTop - sc2.clientHeight / 2 + 40); }
   if (V.screen === 'turma' && reset) { carregarRankingTurma(); carregarDinamicaAtiva(); carregarDuelos(); }
   if (V.screen === 'praticar' && reset) carregarRecomendacoes();
+  if (V.screen === 'perfil' && reset) carregarDesempenho();
   if (V.screen === 'mapa' && reset) { celebrarIlhas(); viagemDeConquista(); }
   if (V.screen === 'ligas' && reset) { const m = document.getElementById('me-row'), s = app.querySelector('.scroll'); if (m && s) s.scrollTop = Math.max(0, m.offsetTop - s.offsetTop - s.clientHeight / 2); }
   if (V.editNome) { const i = document.getElementById('nome-inp'); if (i && document.activeElement !== i) i.focus(); }
@@ -3398,6 +3473,7 @@ async function act(a) {
     case 'toast': return toast(rest);
     case 'sheet': if (!x) return fecharSheet(); V.sheet = x; return render();
     case 'node': { SND.tap(); V.open = V.open === x ? null : x; render(); const p = app.querySelector('.pop-card'); if (p) setTimeout(() => p.scrollIntoView({block: 'nearest', behavior: 'smooth'}), 40); return; }
+    case 'desempenho': go('desempenho'); return carregarDesempenho(true);
     case 'dominio': {
       V.dom = {carregando: true}; go('dominio');
       const {data, error} = await sb.rpc('dominio_habilidades');
